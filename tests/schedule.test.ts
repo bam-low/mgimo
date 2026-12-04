@@ -411,6 +411,56 @@ it("new demo groups are selectable but deactivation closes study access and acti
     (await readSchedule(await actor(h), { view: "week", day: "2027-02-10" }))
       .groupId,
   ).toBe("group-2");
+  // Ближайшая пара после выбранного дня: только своя группа, не дальше двух недель.
+  const shift = (day: string, n: number) =>
+    new Date(Date.parse(day + "T00:00:00Z") + n * 86400000)
+      .toISOString()
+      .slice(0, 10);
+  const base = shift("2028-01-03", Math.floor(Math.random() * 300)),
+    soon = "Демо ближайшая " + randomUUID(),
+    ids: string[] = [];
+  for (const [title, day] of [
+    [soon, shift(base, 2)],
+    ["Демо далёкая " + randomUUID(), shift(base, 40)],
+  ]) {
+    const r = await schedule(
+      req("/api/staff/schedule", staffHeaders, {
+        ...lesson(),
+        groupId: "group-2",
+        title,
+        day,
+      }),
+    );
+    expect(r.status).toBe(200);
+    ids.push((await r.json()).id);
+  }
+  const studentNow = await actor(h);
+  expect(
+    (await readSchedule(studentNow, { view: "today", day: base })).upcoming
+      ?.title,
+  ).toBe(soon);
+  expect(
+    (await readSchedule(studentNow, { view: "today", day: shift(base, 20) }))
+      .upcoming,
+  ).toBeNull();
+  expect(
+    (await readSchedule(studentNow, { view: "week", day: base })).upcoming,
+  ).toBeNull();
+  expect(
+    (
+      await readSchedule(await actor(staffHeaders), {
+        view: "today",
+        groupId: "group-2",
+        day: base,
+      })
+    ).upcoming,
+  ).toBeNull();
+  for (const id of ids)
+    await changeLesson(staffId, "demo-university", {
+      action: "DELETE",
+      id,
+      version: 1,
+    });
   a = await actor(h);
   await changeMembership(staffId, "demo-university", {
     action: "REVOKE",

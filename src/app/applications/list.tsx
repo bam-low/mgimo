@@ -2,9 +2,13 @@ import Link from "next/link";
 import { ApplicationShell, applicationPageActor } from "./shared";
 import { listApplications } from "@/server/applications";
 import { protectedPage } from "@/server/page";
-import { kindLabel, statusLabel } from "@/lib/applications";
+import { applicationTitle, kindLabel, statusLabel } from "@/lib/applications";
 import { ApplicationForm } from "../application-forms";
 import { ScheduleField } from "../schedule-field";
+type Person = { firstName: string; lastName: string };
+const studentOf = (app: object) =>
+  (app as { membership?: { profile?: Person | null } }).membership?.profile;
+
 export async function ApplicationList({
   isStaff,
   query,
@@ -95,16 +99,13 @@ export async function ApplicationList({
       </details>
       <section aria-label="Список заявок">
         <h2>{isStaff ? "Поступившие обращения" : "Мои заявки"}</h2>
-        <p className="footnote">
-          На странице: {data.rows.length}. Даты показаны в {data.timezone}.
-        </p>
         {!data.rows.length && (
           <p className="notice">
             {Object.values(q).length
               ? "По выбранным фильтрам заявок нет. Попробуйте изменить условия."
               : isStaff
                 ? "Новых обращений пока нет."
-                : "Заявок пока нет. Создайте первое обращение или закажите демонстрационную справку."}
+                : "Заявок пока нет. Создайте первое обращение или закажите справку."}
           </p>
         )}
         <div className="application-list">
@@ -121,7 +122,7 @@ export async function ApplicationList({
                 {kindLabel[app.kind as keyof typeof kindLabel]}
               </p>
               <h3>
-                <Link href={`${base}/${app.id}`}>{app.subject}</Link>
+                <Link href={`${base}/${app.id}`}>{applicationTitle(app)}</Link>
               </h3>
               <p>
                 {new Intl.DateTimeFormat("ru-RU", {
@@ -130,7 +131,19 @@ export async function ApplicationList({
                   timeZone: data.timezone,
                 }).format(app.createdAt)}
               </p>
-              <p className="footnote">При подаче: {app.submittedGroupName}</p>
+              {isStaff && studentOf(app) && (
+                <p className="application-who">
+                  {studentOf(app)!.lastName} {studentOf(app)!.firstName}
+                  {" · "}
+                  {app.submittedGroupName.split(" / ").at(-1)}
+                </p>
+              )}
+              {(app.purpose || app.description) && (
+                <p className="application-gist">{app.purpose || app.description}</p>
+              )}
+              {!isStaff && (
+                <p className="footnote">При подаче: {app.submittedGroupName}</p>
+              )}
               {app.currentDocument && (
                 <p>Документ сохранён · версия {app.currentDocument.revision}</p>
               )}

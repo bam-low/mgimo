@@ -29,10 +29,6 @@ export default function Home() {
           Регистрация студента
         </Link>
       </nav>
-      <p className="demo-disclaimer">
-        Конкурсный концепт «Цифровой деканат будущего». Только вымышленные
-        данные.
-      </p>
     </PublicShell>
   );
 }

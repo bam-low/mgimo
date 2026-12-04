@@ -8,9 +8,9 @@ async function login(page: Page, email: string, password: string) {
   await page.bringToFront();
   if (await reuseSession(page, email)) return;
   await page.goto("/login");
-  await page.getByLabel("Демонстрационный логин", { exact: true }).fill(email);
+  await page.getByLabel("Логин", { exact: true }).fill(email);
   await page
-    .getByLabel("Демонстрационный пароль", { exact: true })
+    .getByLabel("Пароль", { exact: true })
     .fill(password);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expectSignInLanding(page, email);
@@ -128,7 +128,7 @@ test("applications: genuine certificate bytes, completion, immutable replacement
   await compose.getByLabel("Тип обращения").selectOption("STUDY_CERTIFICATE");
   const purpose = "Вымышленный клуб " + randomUUID().slice(0, 8);
   await compose
-    .getByLabel("Вымышленная цель / место предъявления")
+    .getByLabel("Цель / место предъявления")
     .fill(purpose);
   await compose
     .getByRole("button", { name: "Отправить заявку", exact: true })
@@ -182,8 +182,9 @@ test("applications: genuine certificate bytes, completion, immutable replacement
       })
       .click();
     await expect(actions).toContainText("Действие подтверждено по истории.");
+    // После «Принять в работу» по умолчанию предлагается «Выполнить».
     await expect(actions.getByLabel("Действие", { exact: true })).toHaveValue(
-      "COMMENT",
+      "COMPLETE",
     );
     await actions
       .getByLabel("Действие", { exact: true })
@@ -201,7 +202,7 @@ test("applications: genuine certificate bytes, completion, immutable replacement
     const fixture = await readFile("demo/documents/demo-certificate.pdf");
     expect(fixture.length).toBeGreaterThan(16384);
     await upload
-      .getByLabel("Демонстрационный файл", { exact: true })
+      .getByLabel("Файл справки", { exact: true })
       .setInputFiles({
         name: "demo.pdf",
         mimeType: "application/pdf",
@@ -216,7 +217,7 @@ test("applications: genuine certificate bytes, completion, immutable replacement
     );
     expect(
       await upload
-        .getByLabel("Демонстрационный файл", { exact: true })
+        .getByLabel("Файл справки", { exact: true })
         .evaluate((input: HTMLInputElement) => input.files?.[0].size),
     ).toBe(3145729);
     const filePicker = staff.waitForEvent("filechooser");
@@ -237,7 +238,7 @@ test("applications: genuine certificate bytes, completion, immutable replacement
     await expect(upload).toContainText("Передача прервана.");
     expect(
       await upload
-        .getByLabel("Демонстрационный файл", { exact: true })
+        .getByLabel("Файл справки", { exact: true })
         .evaluate((input: HTMLInputElement) => input.files?.[0].size),
     ).toBe(fixture.length);
     await upload
@@ -298,7 +299,7 @@ test("applications: genuine certificate bytes, completion, immutable replacement
     await otherContext.close();
     await staff.bringToFront();
     await upload
-      .getByLabel("Демонстрационный файл", { exact: true })
+      .getByLabel("Файл справки", { exact: true })
       .setInputFiles("demo/documents/demo-certificate.png");
     await expect(upload.getByRole("checkbox")).not.toBeChecked();
     await upload

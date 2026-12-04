@@ -32,18 +32,47 @@ if (new Set(passwordKeys.map((k) => process.env[k])).size !== 3)
   throw Error(
     "Демонстрационные пароли должны различаться; существующие пароли не изменены",
   );
+// Необязательный демо-преподаватель: задайте DEMO_TEACHER_PASSWORD, чтобы показать журнал.
+const teacherPassword = process.env.DEMO_TEACHER_PASSWORD;
+if (
+  teacherPassword !== undefined &&
+  teacherPassword !== "" &&
+  (teacherPassword.length < 12 ||
+    teacherPassword.length > 128 ||
+    passwordKeys.some((k) => process.env[k] === teacherPassword))
+)
+  throw Error(
+    "DEMO_TEACHER_PASSWORD: 12–128 символов и не совпадает с другими паролями",
+  );
+const UNIVERSITY_NAME = "Университет Кампус";
+const STRUCTURE = {
+  1: {
+    faculty: "Факультет информационных технологий",
+    program: "Прикладная информатика",
+    group: "ИТ-101",
+  },
+  2: {
+    faculty: "Экономический факультет",
+    program: "Менеджмент",
+    group: "МН-101",
+  },
+};
+const PEOPLE = {
+  1: { firstName: "Анна", lastName: "Смирнова" },
+  2: { firstName: "Илья", lastName: "Козлов" },
+};
 const fixtures = [
-  ["staff@example.test", "Демо Сотрудник", "STAFF", 0, "DEMO_STAFF_PASSWORD"],
+  ["staff@example.test", "Ольга Миронова", "STAFF", 0, "DEMO_STAFF_PASSWORD"],
   [
     "student1@example.test",
-    "Демо Студент Один",
+    "Анна Смирнова",
     "STUDENT",
     1,
     "DEMO_STUDENT1_PASSWORD",
   ],
   [
     "student2@example.test",
-    "Демо Студент Два",
+    "Илья Козлов",
     "STUDENT",
     2,
     "DEMO_STUDENT2_PASSWORD",
@@ -89,8 +118,8 @@ try {
         password: process.env[key],
       })) ||
       (n &&
-        (membership.profile?.firstName !== "Демо" ||
-          membership.profile?.lastName !== "Студент " + n ||
+        (membership.profile?.firstName !== PEOPLE[n].firstName ||
+          membership.profile?.lastName !== PEOPLE[n].lastName ||
           membership.enrollments.length !== 1 ||
           membership.enrollments[0].groupId !== "group-" + n ||
           !membership.enrollments[0].group.active))
@@ -103,7 +132,7 @@ try {
     where: { id: "demo-university" },
     create: {
       id: "demo-university",
-      name: "Вымышленный демонстрационный университет",
+      name: UNIVERSITY_NAME,
       timezone: "Europe/Moscow",
     },
     update: {},
@@ -113,7 +142,7 @@ try {
       where: { id: "faculty-" + n },
       create: {
         id: "faculty-" + n,
-        name: "Демо-факультет " + n,
+        name: STRUCTURE[n].faculty,
         universityId: "demo-university",
       },
       update: {},
@@ -122,7 +151,7 @@ try {
       where: { id: "program-" + n },
       create: {
         id: "program-" + n,
-        name: "Демо-направление " + n,
+        name: STRUCTURE[n].program,
         facultyId: "faculty-" + n,
       },
       update: {},
@@ -131,7 +160,8 @@ try {
       where: { id: "group-" + n },
       create: {
         id: "group-" + n,
-        name: "Демо-группа " + n,
+        name: STRUCTURE[n].group,
+        course: 1,
         programId: "program-" + n,
       },
       update: {},
@@ -151,15 +181,14 @@ try {
         !group.active ||
         !group.program.active ||
         !group.program.faculty.active ||
-        group.name !== "Демо-группа " + n ||
+        group.name !== STRUCTURE[n].group ||
         group.programId !== "program-" + n ||
-        group.program.name !== "Демо-направление " + n ||
+        group.program.name !== STRUCTURE[n].program ||
         group.program.facultyId !== "faculty-" + n ||
-        group.program.faculty.name !== "Демо-факультет " + n ||
+        group.program.faculty.name !== STRUCTURE[n].faculty ||
         group.program.faculty.universityId !== "demo-university" ||
         !group.program.faculty.university.active ||
-        group.program.faculty.university.name !==
-          "Вымышленный демонстрационный университет"
+        group.program.faculty.university.name !== UNIVERSITY_NAME
       );
     })
   )
@@ -192,7 +221,7 @@ try {
           ...(role === "STUDENT"
             ? {
                 profile: {
-                  create: { firstName: "Демо", lastName: "Студент " + n },
+                  create: PEOPLE[n],
                 },
               }
             : {}),
@@ -222,16 +251,205 @@ try {
       });
     });
   }
-  // First-preparation dated fixtures. Repeats never reopen edited/cancelled/deleted
-  // lessons or roll them to a new week. Owner can edit dates through the real UI.
-  const anchor = monday(dayKey(new Date(), "Europe/Moscow"));
+  // Семестр с дисциплинами, преподавателями и аудиториями. Повторный запуск ничего не
+  // перезаписывает; даты стареют — сдвиньте их скриптом scripts/demo-refresh.mjs.
+  const zone = "Europe/Moscow";
+  const thisMonday = monday(dayKey(new Date(), zone));
+  // Только в пустой базе: если семестры уже ведут в конструкторе, демо-пары с ними пересеклись бы.
+  const fresh = !(await db.semester.count({
+    where: { universityId: "demo-university", id: { not: "demo-semester" } },
+  }));
+  if (fresh) {
+    await db.semester.upsert({
+      where: { id: "demo-semester" },
+      create: {
+        id: "demo-semester",
+        universityId: "demo-university",
+        name: "Вводный модуль",
+        nameKey: "вводный модуль",
+        start: new Date(addDays(thisMonday, -14) + "T00:00:00Z"),
+        end: new Date(addDays(thisMonday, -1) + "T00:00:00Z"),
+        anchor: new Date(addDays(thisMonday, -14) + "T00:00:00Z"),
+        exclusions: [],
+      },
+      update: {},
+    });
+    const teachers = [
+      ["demo-teacher-1", "Орлова Е. В."],
+      ["demo-teacher-2", "Ковалёв А. С."],
+      ["demo-teacher-3", "Лебедева М. И."],
+    ];
+    for (const [id, name] of teachers)
+      await db.teacher.upsert({
+        where: { id },
+        create: { id, universityId: "demo-university", name },
+        update: {},
+      });
+    const rooms = [
+      ["demo-room-101", "Главный корпус", "101"],
+      ["demo-room-204", "Главный корпус", "204"],
+      ["demo-room-305", "Корпус Б", "305"],
+    ];
+    for (const [id, building, number] of rooms)
+      await db.room.upsert({
+        where: { id },
+        create: {
+          id,
+          universityId: "demo-university",
+          building,
+          number,
+          nameKey: JSON.stringify([
+            building.toLowerCase(),
+            number.toLowerCase(),
+          ]),
+        },
+        update: {},
+      });
+    // [предмет, преподаватель, аудитория, программа/группа]
+    const subjects = {
+      1: [
+        [
+          "demo-subject-prog",
+          "Программирование",
+          "demo-teacher-1",
+          "demo-room-204",
+        ],
+        ["demo-subject-db", "Базы данных", "demo-teacher-1", "demo-room-305"],
+        [
+          "demo-subject-math",
+          "Дискретная математика",
+          "demo-teacher-2",
+          "demo-room-101",
+        ],
+      ],
+      2: [
+        [
+          "demo-subject-micro",
+          "Микроэкономика",
+          "demo-teacher-2",
+          "demo-room-101",
+        ],
+        ["demo-subject-mkt", "Маркетинг", "demo-teacher-3", "demo-room-305"],
+        [
+          "demo-subject-eng",
+          "Деловой английский",
+          "demo-teacher-3",
+          "demo-room-204",
+        ],
+      ],
+    };
+    const teacherName = Object.fromEntries(teachers);
+    const roomName = Object.fromEntries(
+      rooms.map(([id, b, n]) => [id, b + ", " + n]),
+    );
+    for (const n of [1, 2])
+      for (const [id, name, teacherId] of subjects[n]) {
+        await db.subject.upsert({
+          where: { id },
+          create: { id, universityId: "demo-university", name },
+          update: {},
+        });
+        await db.teacherSubject.upsert({
+          where: { teacherId_subjectId: { teacherId, subjectId: id } },
+          create: { teacherId, subjectId: id, universityId: "demo-university" },
+          update: {},
+        });
+        const assignment = "demo-assignment-" + id.slice(13);
+        if (
+          !(await db.teachingAssignment.findUnique({
+            where: { id: assignment },
+          }))
+        )
+          await db.teachingAssignment.create({
+            data: {
+              id: assignment,
+              universityId: "demo-university",
+              programId: "program-" + n,
+              subjectId: id,
+              kind: "SEMINAR",
+            },
+          });
+        if (
+          !(await db.teachingAssignmentGroup.findUnique({
+            where: {
+              assignmentId_groupId: {
+                assignmentId: assignment,
+                groupId: "group-" + n,
+              },
+            },
+          }))
+        )
+          await db.teachingAssignmentGroup.create({
+            data: {
+              assignmentId: assignment,
+              groupId: "group-" + n,
+              teacherId,
+              universityId: "demo-university",
+            },
+          });
+      }
+    // Пары вводного модуля: две прошедшие недели, пн–пт, по две в день. Текущую неделю
+    // занимают простые пары ниже — так модуль не пересекается с ними и журнал сразу заполняем.
+    let created = 0;
+    for (let week = -2; week <= -1; week++)
+      for (let weekday = 0; weekday < 5; weekday++)
+        for (const n of [1, 2])
+          for (let slot = 0; slot < 2; slot++) {
+            const id = `demo-class-${n}-${week + 2}-${weekday}-${slot}`;
+            if (await db.scheduleEntry.findUnique({ where: { id } })) continue;
+            const [subjectId, title, teacherId, roomId] =
+              subjects[n][(weekday + slot) % 3];
+            const day = addDays(thisMonday, week * 7 + weekday);
+            const [from, endTime] = {
+              1: [
+                ["09:00", "10:30"],
+                ["10:45", "12:15"],
+              ],
+              2: [
+                ["12:45", "14:15"],
+                ["14:30", "16:00"],
+              ],
+            }[n][slot];
+            await db.scheduleEntry.create({
+              data: {
+                id,
+                universityId: "demo-university",
+                semesterId: "demo-semester",
+                groupId: "group-" + n,
+                subjectId,
+                teacherId,
+                roomId,
+                slotDay: day,
+                manual: true,
+                title,
+                teacher: teacherName[teacherId],
+                room: roomName[roomId],
+                startsAt: localInstant(day, from, zone),
+                endsAt: localInstant(day, endTime, zone),
+              },
+            });
+            created++;
+          }
+    if (created)
+      await db.auditLog.create({
+        data: {
+          actorId: "demo-seed",
+          universityId: "demo-university",
+          targetId: "demo-semester",
+          action: "LESSONS_DEMO_PREPARED",
+          reason: JSON.stringify({ lessons: created }),
+        },
+      });
+  }
+  // Простые пары текущей недели (без дисциплины). Повторный запуск не трогает
+  // изменённые, отменённые или удалённые пары и не переносит их на новую неделю.
   for (let group = 1; group <= 2; group++)
     for (const offset of [0, 1, 2, 3, 4])
       for (let slot = 0; slot < 3; slot++) {
         const id = `demo-lesson-${group}-${offset}-${slot}`;
         if (await db.scheduleEntry.findUnique({ where: { id } })) continue;
         const hour = 8 + slot * 3 + (group - 1),
-          day = addDays(anchor, offset);
+          day = addDays(thisMonday, offset);
         await db.$transaction(async (tx) => {
           await tx.scheduleEntry.create({
             data: {
@@ -239,26 +457,26 @@ try {
               groupId: "group-" + group,
               title: (group === 1
                 ? [
-                    "Теория вымышленных систем",
-                    "Мастерская цифрового кампуса",
+                    "Теория систем",
+                    "Проектный практикум",
                     "Практикум проектирования",
                   ]
                 : [
-                    "История воображаемых городов",
+                    "История городов",
                     "Лаборатория коммуникаций",
                     "Семинар исследователей",
                   ])[slot],
-              teacher: "Демо-преподаватель " + group,
-              room: `Демо ${group}0${slot + 1}`,
+              teacher: group === 1 ? "Соколова Н. А." : "Морозов Д. И.",
+              room: `Ауд. ${group}0${slot + 1}`,
               startsAt: localInstant(
                 day,
                 `${hour.toString().padStart(2, "0")}:30`,
-                "Europe/Moscow",
+                zone,
               ),
               endsAt: localInstant(
                 day,
                 `${(hour + 1).toString().padStart(2, "0")}:50`,
-                "Europe/Moscow",
+                zone,
               ),
             },
           });
@@ -273,6 +491,57 @@ try {
           });
         });
       }
+  // Демо-преподаватель с аккаунтом — только если задан пароль и есть его запись в справочнике.
+  if (
+    teacherPassword &&
+    !(await db.user.findUnique({ where: { email: "teacher@example.test" } }))
+  ) {
+    const linked = await db.teacher.findUnique({
+      where: { id: "demo-teacher-1" },
+    });
+    if (linked && !linked.membershipId) {
+      const hash = await hashPassword(teacherPassword);
+      await db.$transaction(async (tx) => {
+        const u = await tx.user.create({
+          data: {
+            id: randomUUID(),
+            name: "Елена Орлова",
+            email: "teacher@example.test",
+            emailVerified: true,
+          },
+        });
+        await tx.account.create({
+          data: {
+            id: randomUUID(),
+            userId: u.id,
+            accountId: u.id,
+            providerId: "credential",
+            password: hash,
+          },
+        });
+        const m = await tx.universityMembership.create({
+          data: {
+            userId: u.id,
+            universityId: "demo-university",
+            role: "TEACHER",
+            status: "APPROVED",
+          },
+        });
+        await tx.teacher.update({
+          where: { id: "demo-teacher-1" },
+          data: { membershipId: m.id },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: "demo-seed",
+            universityId: "demo-university",
+            targetId: m.id,
+            action: "DEMO_PREPARED",
+          },
+        });
+      });
+    }
+  }
   // Initial applications are immutable fictional examples, never reset on seed.
   for (const [suffix, kind] of [
     ["001", "GENERAL_REQUEST"],
@@ -293,16 +562,22 @@ try {
           membershipId,
           submittedGroupId: "group-1",
           submittedGroupName:
-            "Демо-факультет 1 / Демо-направление 1 / Демо-группа 1",
+            STRUCTURE[1].faculty +
+            " / " +
+            STRUCTURE[1].program +
+            " / " +
+            STRUCTURE[1].group,
           kind,
           subject:
             kind === "GENERAL_REQUEST"
-              ? "Демо вопрос об учебном практикуме"
-              : "Демонстрационная справка об обучении",
+              ? "Вопрос об учебной практике"
+              : "Справка об обучении",
           description:
-            "Вымышленный пример обращения для локального знакомства с приложением.",
+            kind === "GENERAL_REQUEST"
+              ? "Подскажите, когда будет известно место прохождения учебной практики?"
+              : "Нужна справка для оформления социальной стипендии.",
           ...(kind === "STUDY_CERTIFICATE"
-            ? { purpose: "Вымышленный студенческий клуб" }
+            ? { purpose: "Отдел социальной защиты" }
             : {}),
         },
       });
@@ -332,10 +607,11 @@ try {
       });
     });
   }
-  console.log(
-    "Вымышленная демонстрационная структура подготовлена; реквизиты не выводились.",
-  );
-} catch {
+  console.log("Демонстрационные данные подготовлены; реквизиты не выводились.");
+} catch (e) {
+  // SEED_DEBUG=1 — последняя строка причины, без данных подключения и паролей.
+  if (process.env.SEED_DEBUG === "1" && e instanceof Error)
+    console.error(e.message.split(/\r?\n/).filter(Boolean).slice(-1)[0]);
   console.error(
     "Не удалось проверить или подготовить демо-данные; пароли и права не сбрасывались. Проверьте приватную конфигурацию seed и отдельную демо-БД.",
   );

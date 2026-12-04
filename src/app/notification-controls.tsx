@@ -111,15 +111,38 @@ export function NotificationRead({
   );
 }
 
-export function NotificationRefresh() {
+export function NotificationReadAll() {
   const router = useRouter();
+  const [busy, B] = useState(false),
+    [error, E] = useState("");
   return (
-    <button
-      type="button"
-      className="secondary"
-      onClick={() => router.refresh()}
-    >
-      Обновить уведомления
-    </button>
+    <div className="notification-read-all">
+      <button
+        type="button"
+        className="secondary"
+        disabled={busy}
+        onClick={async () => {
+          B(true);
+          E("");
+          try {
+            const r = await fetch("/api/notifications/read-all", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: "{}",
+            });
+            if (!r.ok) throw Error();
+            window.dispatchEvent(new Event("campus-notification-read"));
+            router.refresh();
+          } catch {
+            E("Не удалось отметить. Повторите попытку.");
+          } finally {
+            B(false);
+          }
+        }}
+      >
+        {busy ? "Сохраняем…" : "Прочитать все"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }

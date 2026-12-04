@@ -10,6 +10,7 @@ export default async function Page({
     day?: string;
     groupId?: string;
     draft?: string;
+    entry?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -20,6 +21,7 @@ export default async function Page({
         catalog={catalog}
         initialGroup={query.groupId}
         initialDraft={query.draft}
+        initialEntry={query.entry}
         initialSemester={query.semesterId}
         initialProgram={query.programId}
         initialDay={

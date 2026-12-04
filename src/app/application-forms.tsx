@@ -13,10 +13,12 @@ function useMutation(isStaff = false) {
   const router = useRouter(),
     [busy, B] = useState(false),
     [message, M] = useState(""),
-    [conflict, C] = useState(false);
+    [conflict, C] = useState(false),
+    [ok, K] = useState(false);
   async function send(url: string, data: unknown) {
     B(true);
     M("");
+    K(false);
     C(false);
     try {
       const r = await fetch(url, {
@@ -35,6 +37,7 @@ function useMutation(isStaff = false) {
         return null;
       }
       M("Изменения сохранены");
+      K(true);
       router.refresh();
       return d;
     } catch {
@@ -50,8 +53,13 @@ function useMutation(isStaff = false) {
   return {
     busy,
     message,
+    ok,
     send,
-    error: M,
+    // Ошибка всегда показывается как ошибка, а не зелёным «успехом».
+    error: (text: string) => {
+      K(false);
+      M(text);
+    },
     conflict,
     refresh: () => router.refresh(),
     router,
@@ -69,10 +77,6 @@ export function ApplicationForm() {
   return (
     <section id="new-application" className="editor-panel application-compose">
       <h2>Создать заявку</h2>
-      <p>
-        Только вымышленные данные. Не вводите настоящие ФИО, контакты или
-        сведения из документов.
-      </p>
       <form
         aria-label="Новая заявка"
         onSubmit={async (e) => {
@@ -109,7 +113,7 @@ export function ApplicationForm() {
             >
               <option value="GENERAL_REQUEST">Обращение в деканат</option>
               <option value="STUDY_CERTIFICATE">
-                Демонстрационная справка об обучении
+                Справка об обучении
               </option>
             </select>
           </div>
@@ -127,12 +131,10 @@ export function ApplicationForm() {
           ) : (
             <>
               <p className="notice">
-                Вы получите вымышленный файл с маркировкой «Образец / Не
-                является официальным документом». Готовность и файл появятся в
-                карточке.
+                Готовность и файл справки появятся в карточке заявки.
               </p>
               <label>
-                Вымышленная цель / место предъявления
+                Цель / место предъявления
                 <input
                   required
                   minLength={3}
@@ -165,7 +167,7 @@ export function ApplicationForm() {
           </p>
           <button>{m.busy ? "Отправляем…" : "Отправить заявку"}</button>
         </fieldset>
-        <p role="status" className="form-message">
+        <p role="status" className={`form-message ${m.ok ? "is-success" : "is-error"}`}>
           {m.message}
         </p>
         {m.conflict && (
@@ -182,7 +184,7 @@ export function ApplicationActions({ app }: { app: Detail }) {
     app.status === "SUBMITTED"
       ? ["TAKE", "REJECT"]
       : app.status === "IN_PROGRESS"
-        ? ["COMMENT", "COMPLETE", "REJECT"]
+        ? ["COMPLETE", "COMMENT", "REJECT"]
         : [];
   const [action, A] = useState(allowed[0] ?? ""),
     [text, T] = useState(""),
@@ -191,6 +193,16 @@ export function ApplicationActions({ app }: { app: Detail }) {
   const chosen = allowed.includes(action) ? action : allowed[0],
     eligible = app.applicant?.eligible,
     feedback = m.error;
+  // Готовый ответ для справки: сотруднику остаётся проверить и нажать кнопку.
+  const readyText = "Справка готова — скачайте её в карточке заявки.";
+  useEffect(() => {
+    if (
+      chosen === "COMPLETE" &&
+      app.kind === "STUDY_CERTIFICATE" &&
+      app.currentDocument
+    )
+      T((t) => t || readyText);
+  }, [chosen, app.kind, app.currentDocument]);
   useEffect(() => {
     // A response can disappear after COMMIT. Only authoritative history may
     // confirm that operation and permit a new UUID; retain the user's draft.
@@ -296,7 +308,7 @@ export function ApplicationActions({ app }: { app: Detail }) {
             app.kind === "STUDY_CERTIFICATE" &&
             !app.currentDocument && (
               <p className="notice">
-                Сначала загрузите и сохраните демонстрационную справку ниже.
+                Сначала загрузите и сохраните справку ниже.
               </p>
             )}
           <button
@@ -310,7 +322,7 @@ export function ApplicationActions({ app }: { app: Detail }) {
             {m.busy ? "Сохраняем…" : "Применить действие"}
           </button>
         </fieldset>
-        <p role="status" className="form-message">
+        <p role="status" className={`form-message ${m.ok ? "is-success" : "is-error"}`}>
           {m.message}
         </p>
         {m.conflict && (
@@ -378,7 +390,7 @@ export function ApplicationUpload({ app }: { app: Detail }) {
           });
           if (!parsed.success) {
             M(
-              "Подтвердите демонстрационную маркировку и укажите причину замены (10–500 символов).",
+              "Подтвердите проверку документа и укажите причину замены (10–500 символов).",
             );
             return;
           }
@@ -386,7 +398,7 @@ export function ApplicationUpload({ app }: { app: Detail }) {
             !confirm(
               replacing
                 ? `Заменить текущую версию ${app.currentDocument!.revision}? История сохранится; после сохранения студент получит только новый файл.`
-                : "Загрузить проверенный вымышленный документ? Это не завершит заявку автоматически.",
+                : "Загрузить проверенный документ? Это не завершит заявку автоматически.",
             )
           )
             return;
@@ -441,7 +453,7 @@ export function ApplicationUpload({ app }: { app: Detail }) {
         <fieldset disabled={busy || !app.applicant?.eligible}>
           <div className="application-file-choice">
             <label htmlFor="application-document-file">
-              Демонстрационный файл
+              Файл справки
             </label>
             <input
               id="application-document-file"
@@ -498,9 +510,7 @@ export function ApplicationUpload({ app }: { app: Detail }) {
               checked={demo}
               onChange={(e) => D(e.target.checked)}
             />
-            Я визуально проверил все страницы: данные вымышленные, видна
-            маркировка «Образец / Не является официальным документом», нет
-            настоящих печатей и подписей.
+            Я проверил все страницы документа: сведения о студенте верны.
           </label>
           <button>
             {busy

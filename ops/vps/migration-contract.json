@@ -61,6 +61,14 @@
     {
       "name": "20261121190000_session_moves_deadlines",
       "sha256": "6524452a82e3fc0fee1a8a543caafdd3db88e6e0accd73b9766d333b6a9f4529"
+    },
+    {
+      "name": "20261204100000_accounts_teachers",
+      "sha256": "bf1ebd07640479b623f94992a3fa1218458c805891984b6dd0dcc2ddf0de7c9c"
+    },
+    {
+      "name": "20261204110000_journal_attendance",
+      "sha256": "15244c11f5a77993646f18cc87c30e3e557a04700caabb7f46893cdcb9043604"
     }
   ],
   "addedTables": [
@@ -75,7 +83,9 @@
     "Exam",
     "ExamGroup",
     "Deadline",
-    "DeadlineDone"
+    "DeadlineDone",
+    "AccessLink",
+    "Attendance"
   ],
   "addedColumns": {
     "StudentGroup": [
@@ -87,6 +97,17 @@
       "scheduleChangeId",
       "examId",
       "deadlineId"
+    ],
+    "UniversityMembership": [
+      "consentAt"
+    ],
+    "Teacher": [
+      "membershipId"
+    ],
+    "Grade": [
+      "entryId",
+      "entrySlot",
+      "comment"
     ]
   }
 }

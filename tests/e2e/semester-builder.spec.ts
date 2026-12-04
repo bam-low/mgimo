@@ -6,10 +6,10 @@ async function login(page: Page) {
   if (await reuseSession(page, "staff@example.test")) return;
   await page.goto("/login");
   await page
-    .getByLabel("Демонстрационный логин", { exact: true })
+    .getByLabel("Логин", { exact: true })
     .fill("staff@example.test");
   await page
-    .getByLabel("Демонстрационный пароль", { exact: true })
+    .getByLabel("Пароль", { exact: true })
     .fill(process.env.DEMO_STAFF_PASSWORD!);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL(staffLanding);
@@ -365,7 +365,7 @@ test("mobile resource forms support multiple subjects, subsequent creation, rena
   const panel = page.locator(".editor-panel"),
     form = panel.locator("form");
   await panel
-    .getByLabel("Вымышленное имя преподавателя", { exact: true })
+    .getByLabel("Имя преподавателя", { exact: true })
     .fill(teacher);
   await panel.getByRole("checkbox", { name: subject, exact: true }).check();
   await panel
@@ -386,7 +386,7 @@ test("mobile resource forms support multiple subjects, subsequent creation, rena
     panel.getByRole("checkbox", { name: "Действующая запись", exact: true }),
   ).toBeChecked();
   await panel
-    .getByLabel("Вымышленное имя преподавателя", { exact: true })
+    .getByLabel("Имя преподавателя", { exact: true })
     .fill(teacher + " уточнение");
   await panel
     .getByRole("checkbox", { name: "Действующая запись", exact: true })
@@ -409,7 +409,7 @@ test("mobile resource forms support multiple subjects, subsequent creation, rena
     .getByRole("button", { name: "Добавить новую запись", exact: true })
     .click();
   await expect(
-    panel.getByLabel("Вымышленное имя преподавателя", { exact: true }),
+    panel.getByLabel("Имя преподавателя", { exact: true }),
   ).toHaveValue("");
   await page.getByRole("button", { name: "Аудитории", exact: true }).click();
   await panel

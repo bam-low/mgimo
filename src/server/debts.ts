@@ -20,7 +20,8 @@ export async function readDebts(a: Actor) {
   const universityId = a.membership.universityId,
     membershipId = a.membership.id;
   const failed = await db.grade.findMany({
-    where: { universityId, membershipId, voided: false, OR: failing },
+    // Результаты за занятие журнала долгами не считаются (решение Q8).
+    where: { universityId, membershipId, voided: false, entryId: null, OR: failing },
     orderBy: [{ issuedOn: "desc" }, { id: "desc" }],
     take: 200,
     select: {

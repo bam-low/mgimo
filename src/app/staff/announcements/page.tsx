@@ -30,7 +30,7 @@ export default async function Page() {
           <h1>Объявления</h1>
           <p>
             Короткие сообщения для всего вуза, факультета, направления или
-            группы. Только вымышленные данные.
+            группы.
           </p>
         </header>
         <StaffNewsTabs active="announcements" />

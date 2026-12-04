@@ -64,6 +64,13 @@ test("Nginx renderer rejects raw IP, injection, missing FQDN and refuses overwri
   assert.match(scheduleImport, /client_max_body_size 640k;/);
   assert.match(scheduleImport, /auth_basic_user_file/);
   assert.match(scheduleImport, /limit_req zone=campus_edge/);
+  const accessImport = text.match(
+    / location = \/api\/staff\/access \{([\s\S]*?)\n \}/,
+  )?.[1];
+  assert.ok(accessImport);
+  assert.match(accessImport, /client_max_body_size 128k;/);
+  assert.match(accessImport, /auth_basic_user_file/);
+  assert.match(accessImport, /limit_req zone=campus_edge/);
   // --public (решение владельца для конкурса) убирает только Basic Auth.
   const publicOut = out + ".public";
   execFileSync("python3", [
@@ -79,7 +86,7 @@ test("Nginx renderer rejects raw IP, injection, missing FQDN and refuses overwri
   assert.match(open, /client_max_body_size 16k;/);
   assert.match(open, /client_max_body_size 640k;/);
   assert.match(open, /client_max_body_size 3136k;/);
-  assert.equal((open.match(/limit_req zone=campus_edge/g) ?? []).length, 4);
+  assert.equal((open.match(/limit_req zone=campus_edge/g) ?? []).length, 5);
   assert.match(open, /ssl_reject_handshake on/);
   assert.notEqual(
     spawnSync("python3", [

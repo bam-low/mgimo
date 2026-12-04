@@ -3,6 +3,7 @@ import { test, expect, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { signInWithSession } from "./ui-sign-in";
 import { findPagedCard } from "./paging";
+import { demoStudent } from "./demo-names";
 
 test("STAFF: два курса, вторник и числитель → отмена → уведомление → две оценки и общий средний", async ({
   page,
@@ -262,7 +263,7 @@ test("STAFF: два курса, вторник и числитель → отм�
       staffPage,
       staffPage
         .getByTestId("student-membership")
-        .filter({ hasText: "Демо Студент 1" }),
+        .filter({ hasText: demoStudent(1) }),
       "Страницы студентов",
       "Следующие студенты",
     );

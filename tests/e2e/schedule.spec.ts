@@ -4,6 +4,7 @@ import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { displayDate } from "../../src/app/schedule-input-values";
 import { dayKey, timeLabel, addDays } from "../../src/lib/schedule-time";
 import { findPagedCard } from "./paging";
+import { demoStudent } from "./demo-names";
 async function visualChecks(page: Page, role: string) {
   await page.evaluate(async () => {
     await Promise.all(
@@ -263,10 +264,10 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
       if (await reuseSession(page, email)) return;
       await page.goto("/login");
       await page
-        .getByLabel("Демонстрационный логин", { exact: true })
+        .getByLabel("Логин", { exact: true })
         .fill(email);
       await page
-        .getByLabel("Демонстрационный пароль", { exact: true })
+        .getByLabel("Пароль", { exact: true })
         .evaluate((e, v) => {
           (e as HTMLInputElement).value = v;
           e.dispatchEvent(new Event("input", { bubbles: true }));
@@ -287,7 +288,7 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
     async function transfer(id: string) {
       await page.goto("/staff");
       const card = page.getByTestId("student-membership").filter({
-        has: page.getByRole("heading", { name: "Демо Студент 1", exact: true }),
+        has: page.getByRole("heading", { name: demoStudent(1), exact: true }),
       });
       await findPagedCard(
         page,
@@ -303,7 +304,7 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
     await staff();
     await page.goto("/staff/structure");
     const f = page.getByRole("form", { name: "Добавить факультет" });
-    await f.getByLabel("Вымышленное название").fill(faculty);
+    await f.getByLabel("Название", { exact: true }).fill(faculty);
     await f.getByRole("button", { name: "Создать", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: faculty, exact: true }),
@@ -312,7 +313,7 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
     await p
       .getByLabel("Факультет", { exact: true })
       .selectOption({ label: faculty });
-    await p.getByLabel("Вымышленное название").fill(program);
+    await p.getByLabel("Название", { exact: true }).fill(program);
     await p.getByRole("button", { name: "Создать", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: program, exact: true }),
@@ -321,7 +322,7 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
     await g
       .getByLabel("Направление", { exact: true })
       .selectOption({ label: `${faculty} / ${program}` });
-    await g.getByLabel("Вымышленное название").fill(group);
+    await g.getByLabel("Название", { exact: true }).fill(group);
     await g.getByRole("button", { name: "Создать", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: group, exact: true }),
@@ -379,7 +380,7 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
     await lesson.getByLabel("Начало", { exact: true }).fill(hm(start));
     await lesson.getByLabel("Конец", { exact: true }).fill(hm(end));
     await lesson
-      .getByLabel("Вымышленный преподаватель (необязательно)")
+      .getByLabel("Преподаватель (необязательно)")
       .fill("Демо лектор");
     await lesson.getByLabel("Аудитория (необязательно)").fill("Демо 301");
     await lesson

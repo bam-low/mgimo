@@ -34,10 +34,8 @@ export async function POST(request: Request) {
       await limited(JSON.stringify(["login-source", source]), 20, 60000);
       const data = z
         .object({
-          email: z
-            .string()
-            .max(254)
-            .regex(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@example\.test$/i),
+          // Любая корректная почта: аккаунты создаются по приглашениям сотрудников.
+          email: z.string().max(254).pipe(z.email()),
           password: z.string().min(12).max(128),
         })
         .strict()

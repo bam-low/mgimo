@@ -6,7 +6,6 @@ import Image from "next/image";
 import { Icon } from "./ui-icon";
 import { CampusScene, PHASES, phaseAt, type DayPhase } from "./campus-scene";
 import { BrandLoader } from "./brand-loader";
-import { HelpTip } from "./help-tip";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   dayKey,
@@ -24,7 +23,27 @@ type Data = {
   view: string;
   serverNow: string;
   lessons: Lesson[];
+  upcoming?: { title: string; room: string | null; startsAt: string; endsAt: string } | null;
 };
+function dayLabel(iso: string, today: string, timezone: string) {
+  const day = dayKey(new Date(iso), timezone);
+  if (day === addDays(today, 1)) return "завтра";
+  return new Intl.DateTimeFormat("ru-RU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: timezone,
+  }).format(new Date(iso));
+}
+
+function untilLabel(ms: number) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return `через ${m} мин`;
+  const h = Math.floor(m / 60),
+    r = m % 60;
+  return r ? `через ${h} ч ${r} мин` : `через ${h} ч`;
+}
+
 export function ScheduleView({
   home = false,
   name = "",
@@ -49,8 +68,7 @@ export function ScheduleView({
   const [data, S] = useState<Data | null>(null),
     [now, N] = useState(0),
     [error, E] = useState(""),
-    [retry, R] = useState(0),
-    [chosenPhase, setPhase] = useState<DayPhase | null>(null);
+    [retry, R] = useState(0);
   useEffect(() => {
     let current = true,
       controller: AbortController | undefined,
@@ -166,20 +184,28 @@ export function ScheduleView({
       )
     : null;
   const phase: DayPhase =
-    chosenPhase ?? (data && now ? phaseAt(now, data.timezone) : "day");
+    data && now ? phaseAt(now, data.timezone) : "day";
   const greeting =
     PHASES.find((p) => p.id === phase)?.greeting ?? "Здравствуйте";
   const planned = data?.lessons.filter((l) => l.status === "SCHEDULED") ?? [];
   const nextId = planned
     .filter((l) => Date.parse(l.startsAt) > now)
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0]?.id;
+  const nextToday =
+    data && home && state && (state.state === "before" || state.state === "break")
+      ? planned.find(
+          (l) =>
+            l.id === nextId &&
+            dayKey(new Date(l.startsAt), data.timezone) === data.today,
+        )
+      : undefined;
   return (
     <section
       aria-label="Расписание студента"
       className={home ? "student-home" : "student-schedule"}
     >
       {home ? (
-        <header className="student-greeting">
+        <header className="student-greeting" data-phase={phase}>
           <div className="greeting-copy">
             <p className="eyebrow">
               {data ? formatDate(data.today) : "Ваш учебный день"}
@@ -202,27 +228,6 @@ export function ScheduleView({
           </div>
           <figure className="greeting-scene">
             <CampusScene phase={phase} />
-            <div className="phase-row">
-              <HelpTip
-                text={`Оформление изменяется в зависимости от реального часового пояса университета. Часовой пояс сейчас: ${data?.timezone ?? "Europe/Moscow"}. Кнопки «Утро · День · Вечер · Ночь» демонстрационные: они меняют только рисунок. Демонстрационный проект — не является настоящим сервисом вуза.`}
-              />
-              <div
-                className="phase-switch"
-                role="group"
-                aria-label="Время суток на иллюстрации"
-              >
-                {PHASES.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={phase === p.id}
-                    onClick={() => setPhase(p.id)}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </figure>
         </header>
       ) : (
@@ -232,7 +237,6 @@ export function ScheduleView({
           <p>{data ? data.groupName : "Групповой учебный день и неделя"}</p>
         </header>
       )}
-      {home && notice}
       {!home && (
         <div className="schedule-controls student-controls">
           <div className="segmented" aria-label="Вид расписания">
@@ -409,11 +413,39 @@ export function ScheduleView({
                             ? "Сейчас перемена"
                             : "Все пары на сегодня закончились"}
                     </h2>
-                    <p>
-                      {state.state === "empty"
-                        ? "Посвятите время самостоятельной работе и отдыху."
-                        : "Все занятия дня остаются в списке ниже."}
-                    </p>
+                    {nextToday ? (
+                      <p className="next-lesson">
+                        <span>
+                          Дальше · {untilLabel(Date.parse(nextToday.startsAt) - now)}
+                        </span>
+                        <strong>{nextToday.title}</strong>
+                        <span>
+                          {timeLabel(new Date(nextToday.startsAt), data.timezone)}
+                          {nextToday.room ? ` · аудитория ${nextToday.room}` : ""}
+                        </span>
+                      </p>
+                    ) : data.upcoming &&
+                      (state.state === "after" || state.state === "empty") ? (
+                      <p className="next-lesson">
+                        <span>
+                          Следующая пара ·{" "}
+                          {dayLabel(data.upcoming.startsAt, data.today, data.timezone)}
+                        </span>
+                        <strong>{data.upcoming.title}</strong>
+                        <span>
+                          {timeLabel(new Date(data.upcoming.startsAt), data.timezone)}
+                          {data.upcoming.room ? ` · аудитория ${data.upcoming.room}` : ""}
+                        </span>
+                      </p>
+                    ) : (
+                      <p>
+                        {state.state === "empty"
+                          ? "Можно заняться самостоятельной работой."
+                          : state.state === "after"
+                            ? "Хорошего вечера!"
+                            : "Все занятия дня — в списке ниже."}
+                      </p>
+                    )}
                     <Link className="card-action" href="/schedule?view=week">
                       <Icon name="calendar" />
                       Посмотреть неделю
@@ -423,6 +455,7 @@ export function ScheduleView({
                 )}
               </section>
             )}
+            {home && notice}
             <div
               className={
                 view === "week" && !home ? "week-days" : "today-agenda"
@@ -434,7 +467,7 @@ export function ScheduleView({
                 );
                 return (
                   <section
-                    className={`schedule-day${!home && date === data.today ? " is-today" : ""}`}
+                    className={`schedule-day${!home && date === data.today ? " is-today" : ""}${lessons.length ? "" : " is-empty"}`}
                     id={home ? undefined : `day-${date}`}
                     key={date}
                   >
@@ -449,9 +482,7 @@ export function ScheduleView({
                       ) : null}
                     </header>
                     {!lessons.length ? (
-                      <p className="empty-day">
-                        Занятий нет. Время для самостоятельной работы и отдыха.
-                      </p>
+                      <p className="empty-day">Нет пар</p>
                     ) : (
                       <ol className="lesson-list">
                         {lessons.map((l) => {
@@ -507,11 +538,11 @@ export function ScheduleView({
                 );
               })}
             </div>
-            <p className="footnote schedule-footnote">
-              Время университета: {data.timezone}. Обновление каждые 30 секунд и
-              при возвращении на страницу. Демонстрационный проект — не является
-              настоящим сервисом вуза.
-            </p>
+            {!home && (
+              <p className="footnote schedule-footnote">
+                Время университета: {data.timezone}
+              </p>
+            )}
           </div>
           {home && (
             <aside className="student-aside" aria-label="Мой кампус">

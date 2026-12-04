@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  applicationTitle,
   applicationCreate,
   applicationAction,
   documentMetadata,
@@ -56,7 +57,7 @@ it("validates the exact approved forms, blocks identity spoofing and requires re
     }).success,
   ).toBe(false);
   expect(documentName(operationId, 2, "application/pdf")).toMatch(
-    /^demo-certificate-[a-f0-9-]+-v2\.pdf$/,
+    /^certificate-[a-f0-9-]+-v2\.pdf$/,
   );
   expect(MAX_DOCUMENT).toBe(3145728);
 });
@@ -77,4 +78,12 @@ it("permits only the four-state workflow including early refusal, with no termin
       "REOPEN",
     ])
       expect(allowedAction(status, action)).toBe(actions.includes(action));
+});
+it("справка называется по типу, обращение — по теме", () => {
+  expect(
+    applicationTitle({ kind: "STUDY_CERTIFICATE", subject: "Старое название" }),
+  ).toBe("Справка об обучении");
+  expect(applicationTitle({ kind: "GENERAL_REQUEST", subject: "Вопрос" })).toBe(
+    "Вопрос",
+  );
 });

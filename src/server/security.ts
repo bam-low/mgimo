@@ -87,6 +87,7 @@ export async function actor(headers: Headers) {
         include: {
           university: true,
           profile: true,
+          teacher: true,
           enrollments: {
             where: { endedAt: null, revokedAt: null },
             include: {
@@ -110,6 +111,16 @@ export async function actor(headers: Headers) {
 export function staff(a: Awaited<ReturnType<typeof actor>>) {
   if (a.membership.role !== "STAFF" || a.membership.status !== "APPROVED")
     throw new Denied();
+}
+/** Преподаватель с принятым приглашением и записью в справочнике преподавателей. */
+export function teacherAccess(a: Awaited<ReturnType<typeof actor>>) {
+  if (
+    a.membership.role !== "TEACHER" ||
+    a.membership.status !== "APPROVED" ||
+    !a.membership.teacher?.active
+  )
+    throw new Denied();
+  return a.membership.teacher;
 }
 export function studentAccess(a: Awaited<ReturnType<typeof actor>>) {
   if (

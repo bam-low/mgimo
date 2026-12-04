@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { readGrades } from "@/server/grades";
 import type { listApplications } from "@/server/applications";
 import { resultLabel } from "@/lib/grade-display";
-import { statusLabel } from "@/lib/applications";
+import { applicationTitle, statusLabel } from "@/lib/applications";
 import { displayDate } from "./schedule-input-values";
 import { Icon } from "./ui-icon";
 
@@ -64,7 +64,7 @@ export function HomeOverview({
                 <span className="badge" data-status={app.status}>
                   {statusLabel[app.status as keyof typeof statusLabel]}
                 </span>
-                <strong>{app.subject}</strong>
+                <strong>{applicationTitle(app)}</strong>
                 {app.currentDocument && <small>Документ сохранён</small>}
               </Link>
             ))}
@@ -93,16 +93,6 @@ export function HomeOverview({
           </span>
           <Icon name="chevron" />
         </Link>
-      </section>
-      <section className="home-note">
-        <Icon name="building" />
-        <div>
-          <h2>Ваш деканат — рядом</h2>
-          <p>
-            Ответы на обращения и готовые демонстрационные справки сохраняются в
-            разделе «Заявки».
-          </p>
-        </div>
       </section>
     </div>
   );

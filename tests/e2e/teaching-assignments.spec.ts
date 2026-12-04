@@ -2,6 +2,7 @@ import { test, expect, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { signInWithSession } from "./ui-sign-in";
 import { findPagedCard } from "./paging";
+import { demoStudent } from "./demo-names";
 
 test("staff configures a shared lecture and separate seminars; previews partial A/B weeks and room conflicts at 360px and desktop", async ({
   page,
@@ -403,7 +404,7 @@ test("staff configures a shared lecture and separate seminars; previews partial 
         page,
         page
           .getByTestId("student-membership")
-          .filter({ hasText: `Демо Студент ${i + 1}` }),
+          .filter({ hasText: demoStudent((i + 1) as 1 | 2) }),
         "Страницы студентов",
         "Следующие студенты",
       );
