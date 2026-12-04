@@ -11,9 +11,15 @@ export const attendanceMark: Record<AttendanceStatus, string> = {
 export const attendanceLabel: Record<AttendanceStatus, string> = {
   PRESENT: "Был",
   ABSENT: "Пропуск",
-  EXCUSED: "Уважительная",
+  EXCUSED: "Уважит.",
   LATE: "Опоздал",
 };
+/** Склонение: plural(3, ["пропуск", "пропуска", "пропусков"]) → «пропуска». */
+export function plural(n: number, forms: [string, string, string]) {
+  const t = n % 100, u = n % 10;
+  if (t >= 11 && t <= 14) return forms[2];
+  return u === 1 ? forms[0] : u >= 2 && u <= 4 ? forms[1] : forms[2];
+}
 /** Через сколько дней после занятия деканату нужна причина, а преподавателю правка закрыта. */
 export const EDIT_WINDOW_DAYS = 7;
 const DAY = 86_400_000;

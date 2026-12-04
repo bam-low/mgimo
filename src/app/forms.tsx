@@ -227,7 +227,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
               required
               maxLength={254}
               autoComplete="off"
-              placeholder="name@example.test"
+              placeholder="name@example.com"
             />
           </label>
           <label>

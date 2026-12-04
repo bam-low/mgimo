@@ -28,6 +28,8 @@ const IMMUTABLE = [
 ];
 // Order matters: children before parents. Every academic/transient table is wiped.
 const WIPE = [
+  "Attendance",
+  "AccessLink",
   "AnnouncementRead",
   "Announcement",
   "GradeDismissal",

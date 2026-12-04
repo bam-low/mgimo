@@ -8,12 +8,15 @@ import {
   failure,
 } from "@/server/security";
 export const dynamic = "force-dynamic";
+// Самостоятельная демо-регистрация выключается настройкой: тогда вход только по приглашениям.
+const closed = () => process.env.DEMO_REGISTRATION === "off";
 const headers = {
   "Cache-Control": "private, no-store",
   "Referrer-Policy": "no-referrer",
 };
 export async function GET(request: Request) {
   try {
+    if (closed()) return Response.json({ error: "Unavailable" }, { status: 404, headers });
     if (request.headers.get("sec-fetch-site") === "cross-site")
       return Response.json({ error: "Unavailable" }, { status: 403, headers });
     const source = requestSource(request);
@@ -28,6 +31,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
+    if (closed()) return Response.json({ error: "Unavailable" }, { status: 404, headers });
     sameOrigin(request);
     const source = requestSource(request);
     await limited(JSON.stringify(["register-source", source]), 40, 60000);

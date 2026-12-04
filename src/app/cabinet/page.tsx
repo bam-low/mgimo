@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { actor } from "@/server/security";
 import { db } from "@/server/db";
 import { ActionForm, RefreshContext } from "../forms";
+import { RenameSelfForm } from "../access-forms";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -19,6 +20,7 @@ export default async function Page({
 }) {
   const a = await protectedPage(() => headers().then(actor));
   if (a.membership.role === "STAFF") redirect("/staff/structure");
+  if (a.membership.role === "TEACHER") redirect("/teacher");
   const params = await searchParams;
   const after = listCursor(params.after);
   const history = await protectedPage(() => ownRequestPage(a, after));
@@ -135,6 +137,9 @@ export default async function Page({
                 <dd>{a.user.email}</dd>
               </div>
             </dl>
+            {m.profile && m.status === "APPROVED" && (
+              <RenameSelfForm firstName={m.profile.firstName} lastName={m.profile.lastName} />
+            )}
           </section>
           <section
             className="paper-card profile-access"

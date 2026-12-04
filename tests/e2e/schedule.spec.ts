@@ -4,6 +4,7 @@ import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { displayDate } from "../../src/app/schedule-input-values";
 import { dayKey, timeLabel, addDays } from "../../src/lib/schedule-time";
 import { findPagedCard } from "./paging";
+import { demoStudent } from "./demo-names";
 async function visualChecks(page: Page, role: string) {
   await page.evaluate(async () => {
     await Promise.all(
@@ -287,7 +288,7 @@ test("STAFF structure and schedule → real student today/week → edit/cancel/d
     async function transfer(id: string) {
       await page.goto("/staff");
       const card = page.getByTestId("student-membership").filter({
-        has: page.getByRole("heading", { name: "Демо Студент 1", exact: true }),
+        has: page.getByRole("heading", { name: demoStudent(1), exact: true }),
       });
       await findPagedCard(
         page,

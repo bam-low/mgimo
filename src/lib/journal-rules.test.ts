@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, journalPermission } from "./journal-rules";
+import { csvCell, journalPermission, plural } from "./journal-rules";
 
 const DAY = 86_400_000;
 const now = Date.parse("2026-12-04T12:00:00Z");
@@ -35,5 +35,14 @@ describe("csvCell", () => {
     expect(csvCell('зач: "доклад"')).toBe('"зач: ""доклад"""');
     expect(csvCell(null)).toBe("");
     expect(csvCell(4.5)).toBe("4.5");
+  });
+});
+
+describe("plural", () => {
+  it("склоняет числительные", () => {
+    const f: [string, string, string] = ["пропуск", "пропуска", "пропусков"];
+    expect([0, 1, 2, 5, 11, 12, 21, 22, 25, 101].map((n) => plural(n, f))).toEqual([
+      "пропусков", "пропуск", "пропуска", "пропусков", "пропусков", "пропусков", "пропуск", "пропуска", "пропусков", "пропуск",
+    ]);
   });
 });

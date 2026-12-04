@@ -11,6 +11,7 @@ import { db } from "@/server/db";
 import { ActionForm, MembershipForm, RefreshContext } from "../forms";
 import { staffAttention } from "@/server/staff-attention";
 import { StaffAttention } from "../staff-attention";
+import { StaffPeopleTabs } from "../staff-people-tabs";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -63,6 +64,7 @@ export default async function Page({
             <p>Подтверждение учебной группы и управление доступом.</p>
           </div>
         </header>
+        <StaffPeopleTabs active="queue" />
         <Link className="portfolio-entry" href="/staff/portfolio">
           <span>
             <strong>Портфолио студентов</strong>

@@ -1,12 +1,13 @@
 import { db } from "./db";
 import { actor, teacherAccess } from "./security";
 import { addDays, dayKey, localInstant, timeLabel } from "@/lib/schedule-time";
+import { EDIT_WINDOW_DAYS } from "@/lib/journal-rules";
 
 type Actor = Awaited<ReturnType<typeof actor>>;
 
 /**
  * Главная преподавателя: пары на сегодня и неделю вперёд, а также прошедшие
- * за две недели пары без единой отметки — чтобы не забыть заполнить журнал.
+ * пары без единой отметки, которые ещё можно отметить (7 дней).
  */
 export async function readTeacherHome(a: Actor) {
   const teacher = teacherAccess(a);
@@ -19,7 +20,7 @@ export async function readTeacherHome(a: Actor) {
       teacherId: teacher.id,
       status: "SCHEDULED",
       startsAt: {
-        gte: localInstant(addDays(today, -14), "00:00", zone),
+        gte: localInstant(addDays(today, -EDIT_WINDOW_DAYS), "00:00", zone),
         lt: localInstant(addDays(today, 7), "00:00", zone),
       },
     },
@@ -58,6 +59,8 @@ export async function readTeacherHome(a: Actor) {
       room: l.roomRef ? `${l.roomRef.building}, ${l.roomRef.number}` : l.room,
       groups,
       started: l.startsAt.getTime() <= now,
+      startsAtMs: l.startsAt.getTime(),
+      endsAtMs: l.endsAt.getTime(),
       marked: l._count.attendance > 0,
     };
   });
@@ -66,6 +69,15 @@ export async function readTeacherHome(a: Actor) {
     today,
     todayLessons: view.filter((l) => l.day === today),
     upcoming: view.filter((l) => l.day > today),
-    unmarked: view.filter((l) => l.day < today && l.started && !l.marked && l.subjectId).reverse(),
+    unmarked: view
+      .filter(
+        (l) =>
+          l.started &&
+          !l.marked &&
+          l.subjectId &&
+          l.day < today &&
+          now - l.startsAtMs <= EDIT_WINDOW_DAYS * 86_400_000,
+      )
+      .reverse(),
   };
 }

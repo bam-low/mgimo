@@ -1,7 +1,22 @@
 import Link from "next/link";
 import { AuthForm } from "../forms";
 import { PublicShell } from "../public-shell";
+export const dynamic = "force-dynamic";
 export default function Page() {
+  if (process.env.DEMO_REGISTRATION === "off")
+    return (
+      <PublicShell>
+        <p className="eyebrow">Регистрация</p>
+        <h1>Регистрация по приглашению</h1>
+        <p className="public-intro">
+          Аккаунты создаются по ссылке от администрации: откройте присланную ссылку или попросите
+          её у куратора.
+        </p>
+        <Link className="public-switch" href="/login">
+          Ко входу
+        </Link>
+      </PublicShell>
+    );
   return (
     <PublicShell>
       <p className="eyebrow">Знакомство с Кампусом</p>

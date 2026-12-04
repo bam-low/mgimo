@@ -7,7 +7,7 @@ export function AppNav({
   active,
   canStudy = true,
 }: {
-  role: "STUDENT" | "STAFF";
+  role: "STUDENT" | "STAFF" | "TEACHER";
   active: string;
   canStudy?: boolean;
 }) {
@@ -21,7 +21,13 @@ export function AppNav({
     desktopOnly?: boolean;
   };
   const links: NavLink[] =
-    role === "STAFF"
+    role === "TEACHER"
+      ? [
+          { href: "/teacher", label: "Сегодня", icon: "home" },
+          { href: "/teacher/journal", label: "Журнал", icon: "book" },
+          { href: "/teacher/profile", label: "Профиль", icon: "user" },
+        ]
+      : role === "STAFF"
       ? [
           {
             href: "/staff/structure",
@@ -101,7 +107,9 @@ export function AppNav({
           href={
             role === "STAFF"
               ? "/staff/structure"
-              : canStudy
+              : role === "TEACHER"
+                ? "/teacher"
+                : canStudy
                 ? "/today"
                 : "/cabinet"
           }
@@ -117,7 +125,7 @@ export function AppNav({
           <span className="brand-sub">Цифровой деканат</span>
         </Link>
         <span className="edition">
-          {role === "STAFF" ? "ДЕКАНАТ" : "СТУДЕНТ"}
+          {role === "STAFF" ? "ДЕКАНАТ" : role === "TEACHER" ? "ПРЕПОДАВАТЕЛЬ" : "СТУДЕНТ"}
         </span>
         <div className="masthead-actions">
           {role === "STUDENT" && <NotificationBadge />}
@@ -126,7 +134,7 @@ export function AppNav({
       </header>
       <nav className="campus-nav" aria-label="Разделы платформы">
         {links
-          .filter((l) => role === "STAFF" || canStudy || l.href === "/cabinet")
+          .filter((l) => role !== "STUDENT" || canStudy || l.href === "/cabinet")
           .map((l) => (
             <Link
               href={l.href}
@@ -153,7 +161,7 @@ export function AppNav({
             </Link>
           ))}
         <span className="nav-context">
-          {role === "STAFF" ? "Рабочее пространство" : "Ваш учебный день"}
+          {role === "STUDENT" ? "Ваш учебный день" : "Рабочее пространство"}
           <small>Кампус</small>
         </span>
       </nav>

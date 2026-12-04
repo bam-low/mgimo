@@ -1,6 +1,7 @@
 import { expectSignInLanding } from "./ui-sign-in";
 import { findPagedCard } from "./paging";
 import { test, expect } from "@playwright/test";
+import { demoGroup } from "./demo-names";
 test("STAFF transfer, revoke and controlled resubmission use real guards and refresh at 360px", async ({
   page,
 }) => {
@@ -70,7 +71,7 @@ test("STAFF transfer, revoke and controlled resubmission use real guards and ref
   await card.getByLabel("Целевая группа").selectOption("group-2");
   await card.getByLabel("Причина действия").fill("Демонстрационный перевод");
   await card.getByRole("button", { name: "Применить действие" }).click();
-  await expect(card).toContainText("Группа: Демо-группа 2");
+  await expect(card).toContainText(`Группа: ${demoGroup(2)}`);
   await logout();
   await login(email, password);
   await expect(page.getByTestId("membership-status")).toHaveText(
@@ -78,14 +79,14 @@ test("STAFF transfer, revoke and controlled resubmission use real guards and ref
   );
   await expect(
     process.env.CAMPUS_VPS_UPGRADE_REHEARSAL === "1"
-      ? page.getByText("Группа: Демо-группа 2", { exact: true })
+      ? page.getByText(`Группа: ${demoGroup(2)}`, { exact: true })
       : page.getByTestId("profile-group"),
   ).toHaveText(
     process.env.CAMPUS_VPS_UPGRADE_REHEARSAL === "1"
-      ? "Группа: Демо-группа 2"
-      : "Демо-группа 2",
+      ? `Группа: ${demoGroup(2)}`
+      : demoGroup(2),
   );
-  await expect(process.env.CAMPUS_VPS_UPGRADE_REHEARSAL === "1" ? page.getByText("Группа: Демо-группа 2", {exact:true}) : page.getByTestId("profile-group")).toBeVisible();
+  await expect(process.env.CAMPUS_VPS_UPGRADE_REHEARSAL === "1" ? page.getByText(`Группа: ${demoGroup(2)}`, {exact:true}) : page.getByTestId("profile-group")).toBeVisible();
   expect(
     await page.evaluate(() =>
       fetch("/api/group?id=group-1").then((r) => r.status),

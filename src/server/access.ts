@@ -680,3 +680,34 @@ export async function renameSelf(a: Actor, input: unknown) {
     return { id: m.id };
   });
 }
+
+/** Студенты группы для смены пароля и ФИО (только действующие прикрепления). */
+export async function groupPeople(a: Actor, groupId: string) {
+  staff(a);
+  const universityId = a.membership.universityId;
+  await validGroup(db, id.parse(groupId), universityId, false);
+  const rows = await db.universityMembership.findMany({
+    where: {
+      universityId,
+      role: "STUDENT",
+      enrollments: { some: { groupId, endedAt: null, revokedAt: null } },
+    },
+    take: 201,
+    select: {
+      id: true,
+      status: true,
+      user: { select: { email: true, active: true } },
+      profile: { select: { firstName: true, lastName: true } },
+    },
+  });
+  if (rows.length > 200) deny(409, "В группе больше 200 студентов.");
+  return rows
+    .map((m) => ({
+      membershipId: m.id,
+      firstName: m.profile?.firstName ?? "",
+      lastName: m.profile?.lastName ?? "",
+      email: m.user.email,
+      active: m.user.active && m.status === "APPROVED",
+    }))
+    .sort((p, q) => `${p.lastName} ${p.firstName}`.localeCompare(`${q.lastName} ${q.firstName}`, "ru"));
+}

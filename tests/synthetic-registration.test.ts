@@ -144,22 +144,25 @@ it("new tickets create distinct synthetic users and reject tampered, expired and
   expect(a.email === b.email).toBe(false);
   expect(a.password === b.password).toBe(false);
 });
-it("blocks cross-site ticket issuance and non-demo login identities without echoing input", async () => {
+it("blocks cross-site ticket issuance; malformed and unknown logins fail without echoing input", async () => {
   const cross = request();
   cross.headers.set("sec-fetch-site", "cross-site");
   expect((await GET(cross)).status).toBe(403);
-  const response = await login(
-    new Request(origin + "/api/auth/sign-in/email", {
-      method: "POST",
-      headers: { origin, "content-type": "application/json", [header]: source },
-      body: JSON.stringify({
-        email: "forged@example.invalid",
-        password: "Synthetic-" + randomUUID(),
+  const attempt = (email: string) =>
+    login(
+      new Request(origin + "/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { origin, "content-type": "application/json", [header]: source },
+        body: JSON.stringify({ email, password: "Synthetic-" + randomUUID() }),
       }),
-    }),
-  );
-  expect(response.status).toBe(400);
-  expect((await response.text()).includes("forged")).toBe(false);
+    );
+  // Аккаунты создаются по приглашениям с любой почтой, поэтому формат проверяется, а домен — нет.
+  const malformed = await attempt("forged-not-an-email");
+  expect(malformed.status).toBe(400);
+  expect((await malformed.text()).includes("forged")).toBe(false);
+  const unknown = await attempt(`forged-${randomUUID()}@example.invalid`);
+  expect([400, 401]).toContain(unknown.status);
+  expect((await unknown.text()).includes("forged")).toBe(false);
 });
 it("seed is repeatable, uses distinct private passwords, and cannot reset credentials or reopen revoked fixtures", async () => {
   function seed(env = process.env) {
