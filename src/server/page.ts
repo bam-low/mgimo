@@ -1,7 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { Denied, reportFailure } from "./errors";
-import { actor, staff, studentAccess } from "./security";
+import { actor, staff, studentAccess, teacherAccess } from "./security";
 
 type Actor = Awaited<ReturnType<typeof actor>>;
 
@@ -19,6 +19,7 @@ export function homeFor(a: Actor | null): string {
     }
   };
   if (passes(staff)) return "/staff";
+  if (passes(teacherAccess)) return "/teacher";
   if (passes(studentAccess)) return "/today";
   return "/login";
 }

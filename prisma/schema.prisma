@@ -25,6 +25,9 @@ model User {
  authoredExams Exam[]
  authoredDeadlines Deadline[]
  memberships UniversityMembership[]
+ accessLinksCreated AccessLink[] @relation("AccessLinkCreatedBy")
+ accessLinksFor AccessLink[] @relation("AccessLinkUser")
+ attendanceMarks Attendance[]
  sessions Session[]
  accounts Account[]
 }
@@ -80,6 +83,7 @@ model University {
  announcements Announcement[]
  exams Exam[]
  deadlines Deadline[]
+ accessLinks AccessLink[]
 }
 model Faculty {
  active Boolean @default(true)
@@ -123,6 +127,7 @@ model StudentGroup {
  announcements Announcement[]
  examLinks ExamGroup[]
  deadlines Deadline[]
+ accessLinks AccessLink[]
 }
 model UniversityMembership {
  id String @id @default(cuid())
@@ -131,6 +136,10 @@ model UniversityMembership {
  role String @default("STUDENT")
  status String @default("PENDING")
  resubmissionAllowed Boolean @default(false)
+ // Согласие на обработку персональных данных при регистрации по приглашению.
+ consentAt DateTime? @db.Timestamptz(3)
+ teacher Teacher?
+ attendance Attendance[]
  university University @relation(fields:[universityId],references:[id])
  user User @relation(fields:[userId],references:[id])
  notifications Notification[]
@@ -209,6 +218,8 @@ model RateBucket {
 model ScheduleEntry {
  cancellations ScheduleCancellation[]
  changes ScheduleChange[]
+ attendance Attendance[]
+ grades Grade[]
  @@unique([id,universityId])
  universityId String?
  semesterId String?
@@ -277,6 +288,12 @@ model Grade {
  createdAt DateTime @default(now())
  updatedAt DateTime @updatedAt
  dismissals GradeDismissal[]
+ // Результат за конкретное занятие журнала: позиция 1–2 — оценка, 3 — зачёт с комментарием.
+ entryId String?
+ entry ScheduleEntry? @relation(fields:[entryId,universityId],references:[id,universityId],onDelete:Restrict)
+ entrySlot Int?
+ comment String?
+ @@index([entryId])
  @@index([membershipId,issuedOn,id])
  @@index([universityId,subjectId])
 }
@@ -309,6 +326,11 @@ model Teacher {
  templates ScheduleTemplate[]
  lessons ScheduleEntry[]
  exams Exam[]
+ // Аккаунт преподавателя: появляется, когда он принял приглашение.
+ membershipId String? @unique
+ membership UniversityMembership? @relation(fields:[membershipId,universityId],references:[id,universityId],onDelete:Restrict)
+ accessLinks AccessLink[]
+ @@unique([membershipId,universityId])
  @@unique([id,universityId])
  @@index([universityId,name,id])
 }
@@ -698,4 +720,48 @@ model DeadlineDone {
  createdAt DateTime @default(now()) @db.Timestamptz(3)
  @@id([deadlineId,membershipId])
  @@index([membershipId])
+}
+// Одноразовые и групповые ссылки: приглашения в группу, для преподавателя и сотрудника,
+// сброс пароля. В базе хранится только SHA-256 токена; сама ссылка показывается один раз.
+model AccessLink {
+ id String @id
+ universityId String
+ university University @relation(fields:[universityId],references:[id],onDelete:Restrict)
+ kind String
+ tokenHash String @unique
+ groupId String?
+ group StudentGroup? @relation(fields:[groupId],references:[id],onDelete:Restrict)
+ teacherId String?
+ teacher Teacher? @relation(fields:[teacherId,universityId],references:[id,universityId],onDelete:Restrict)
+ userId String?
+ user User? @relation("AccessLinkUser",fields:[userId],references:[id],onDelete:Restrict)
+ email String?
+ firstName String?
+ lastName String?
+ maxUses Int @default(1)
+ uses Int @default(0)
+ expiresAt DateTime @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ createdById String
+ createdBy User @relation("AccessLinkCreatedBy",fields:[createdById],references:[id],onDelete:Restrict)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ @@index([universityId,kind,createdAt,id])
+}
+// Отметка посещаемости студента на занятии. Нет строки — «не отмечено».
+model Attendance {
+ id String @id
+ universityId String
+ entryId String
+ entry ScheduleEntry @relation(fields:[entryId,universityId],references:[id,universityId],onDelete:Restrict)
+ membershipId String
+ membership UniversityMembership @relation(fields:[membershipId,universityId],references:[id,universityId],onDelete:Restrict)
+ status String
+ authorId String
+ author User @relation(fields:[authorId],references:[id],onDelete:Restrict)
+ version Int @default(1)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ @@unique([entryId,membershipId])
+ @@unique([id,universityId])
+ @@index([membershipId,universityId])
 }

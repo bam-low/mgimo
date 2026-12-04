@@ -20,6 +20,8 @@ export const tablePolicy = {
   ExamGroup: ["SELECT", "INSERT"],
   Deadline: ["SELECT", "INSERT", "UPDATE"],
   DeadlineDone: ["SELECT", "INSERT", "DELETE"],
+  AccessLink: ["SELECT", "INSERT", "UPDATE"],
+  Attendance: ["SELECT", "INSERT", "UPDATE"],
   Grade: ["SELECT", "INSERT", "UPDATE"],
   Semester: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   Teacher: ["SELECT", "INSERT", "UPDATE"],
