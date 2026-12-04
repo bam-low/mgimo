@@ -36,6 +36,21 @@ export function DeadlineForm({ tree, today }: { tree: Tree; today: string }) {
   const groups =
     programs.find((p) => p.id === program)?.groups.filter((g) => g.active) ??
     [];
+  // Группу можно выбрать сразу: факультет и направление подставятся сами.
+  const everyGroup = faculties.flatMap((f) =>
+    f.programs
+      .filter((p) => p.active)
+      .flatMap((p) =>
+        p.groups
+          .filter((g) => g.active)
+          .map((g) => ({ ...g, facultyId: f.id, programId: p.id, programName: p.name })),
+      ),
+  );
+  const groupOptions = program
+    ? groups.map((g) => ({ id: g.id, label: g.name }))
+    : everyGroup
+        .filter((g) => !faculty || g.facultyId === faculty)
+        .map((g) => ({ id: g.id, label: `${g.name} · ${g.programName}` }));
   const scope = group
     ? "GROUP"
     : program
@@ -129,13 +144,19 @@ export function DeadlineForm({ tree, today }: { tree: Tree; today: string }) {
           Группа
           <select
             value={group}
-            disabled={!program}
-            onChange={(e) => G(e.target.value)}
+            onChange={(e) => {
+              const picked = everyGroup.find((g) => g.id === e.target.value);
+              if (picked) {
+                F(picked.facultyId);
+                P(picked.programId);
+              }
+              G(e.target.value);
+            }}
           >
             <option value="">Все группы</option>
-            {groups.map((x) => (
+            {groupOptions.map((x) => (
               <option key={x.id} value={x.id}>
-                {x.name}
+                {x.label}
               </option>
             ))}
           </select>

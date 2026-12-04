@@ -42,9 +42,6 @@ export default async function Page({
         <header className="editorial-heading">
           <p className="eyebrow">Учёба</p>
           <h1>Успеваемость</h1>
-          <p>
-            Оценки и зачёты, сохранённые сотрудником. Даты в календаре вуза.
-          </p>
         </header>
         <StudyTabs active="grades" />
         <DebtsPanel

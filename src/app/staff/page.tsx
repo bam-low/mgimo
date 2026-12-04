@@ -9,6 +9,8 @@ import { headers } from "next/headers";
 import { actor, staff } from "@/server/security";
 import { db } from "@/server/db";
 import { ActionForm, MembershipForm, RefreshContext } from "../forms";
+import { staffAttention } from "@/server/staff-attention";
+import { StaffAttention } from "../staff-attention";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -26,7 +28,8 @@ export default async function Page({
   const params = await searchParams;
   const pendingAfter = listCursor(params.pendingAfter),
     membersAfter = listCursor(params.membersAfter);
-  const { queue, members, groups, portfolio } = await protectedPage(async () => ({
+  const { queue, members, groups, portfolio, attention } = await protectedPage(async () => ({
+    attention: await staffAttention(a),
     queue: await staffRequestPage(a, pendingAfter),
     members: await staffMemberPage(a, membersAfter),
     groups: await db.studentGroup.findMany({
@@ -49,6 +52,7 @@ export default async function Page({
       <AppNav role="STAFF" active="/staff" />
       <Workspace>
         <RefreshContext />
+        <StaffAttention counts={attention} />
         <div className="account-line">
           <span>Рабочее пространство сотрудника</span>
         </div>
@@ -68,13 +72,6 @@ export default async function Page({
           </span>
           <span aria-hidden="true">→</span>
         </Link>
-        <details className="demo-details">
-          <summary>Только вымышленные данные</summary>
-          <p>
-            Не вводите настоящие ФИО, email или личные пароли. Используйте
-            только выданные демонстрационные данные.
-          </p>
-        </details>
         <div className="enrollment-queue">
           {requests.length === 0 ? (
             <p>Ожидающих обращений нет.</p>

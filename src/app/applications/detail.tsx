@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ApplicationShell, applicationPageActor } from "./shared";
 import { applicationDetail } from "@/server/applications";
 import { protectedPage } from "@/server/page";
-import { kindLabel, statusLabel } from "@/lib/applications";
+import { applicationTitle, kindLabel, statusLabel } from "@/lib/applications";
 import { ApplicationActions, ApplicationUpload } from "../application-forms";
 export async function ApplicationDetailPage({
   isStaff,
@@ -49,15 +49,12 @@ export async function ApplicationDetailPage({
         <p className="eyebrow">
           {kindLabel[app.kind as keyof typeof kindLabel]}
         </p>
-        <h2>{app.subject}</h2>
+        <h2>{applicationTitle(app)}</h2>
         <p>Создана {when(app.createdAt)}</p>
         <p className="footnote">Группа при подаче: {app.submittedGroupName}</p>
         {app.kind === "STUDY_CERTIFICATE" && (
           <section aria-label="Справка">
-            <h3>Демонстрационный документ</h3>
-            <p className="badge">
-              Образец / Не является официальным документом
-            </p>
+            <h3>Справка</h3>
             {app.currentDocument ? (
               <>
                 <p>
@@ -106,7 +103,7 @@ export async function ApplicationDetailPage({
         )}
         {app.purpose && (
           <>
-            <h3>Вымышленная цель / место предъявления</h3>
+            <h3>Цель / место предъявления</h3>
             <p className="application-text">{app.purpose}</p>
           </>
         )}

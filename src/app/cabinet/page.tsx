@@ -68,7 +68,6 @@ export default async function Page({
           <div>
             <p className="eyebrow">Мой кампус / Профиль</p>
             <h1>Профиль студента</h1>
-            <p>Учебная группа, прикрепление и история обращений.</p>
           </div>
         </header>
 
@@ -248,13 +247,6 @@ export default async function Page({
             </p>
           </aside>
         </div>
-        <details className="demo-details">
-          <summary>Только вымышленные данные</summary>
-          <p>
-            Не вводите настоящие ФИО, email или личные пароли. Используйте
-            только выданные демонстрационные данные.
-          </p>
-        </details>
       </Workspace>
     </main>
   );

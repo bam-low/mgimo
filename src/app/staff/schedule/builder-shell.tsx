@@ -36,7 +36,6 @@ export function BuilderShell({
         <header className="editorial-heading">
           <p className="eyebrow">Деканат / Семестровое расписание</p>
           <h1>{title}</h1>
-          <p>Учебный календарь и занятия · Только вымышленные данные</p>
         </header>
         {!unified && <ScheduleManagement />}
 

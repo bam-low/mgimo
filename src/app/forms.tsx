@@ -98,17 +98,14 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     return (
       <section className="space-y-5" aria-labelledby="credentials-title">
         <h2 id="credentials-title" ref={credentialHeading} tabIndex={-1}>
-          Демонстрационный аккаунт создан
+          Аккаунт создан
         </h2>
         <p>
-          Это вымышленная личность. Сохраните реквизиты приватно перед переходом
-          ко входу: после ухода или обновления страницы пароль повторно не
-          выдаётся. Можно переключиться в заметки или менеджер паролей и
-          вернуться: реквизиты останутся только в памяти этой открытой страницы,
-          а показ пароля выключится.
+          Сохраните логин и пароль перед переходом ко входу: после ухода или
+          обновления страницы пароль повторно не показывается.
         </p>
         <label>
-          Вымышленный персонаж
+          Имя в Кампусе
           <input
             readOnly
             value={credentials.firstName + " " + credentials.lastName}
@@ -116,7 +113,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           />
         </label>
         <label>
-          Демонстрационный логин
+          Логин
           <input
             data-testid="demo-email"
             readOnly
@@ -125,7 +122,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           />
         </label>
         <label>
-          Демонстрационный пароль
+          Пароль
           <input
             data-testid="demo-password"
             readOnly
@@ -223,18 +220,18 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       {!register && (
         <>
           <label>
-            Демонстрационный логин
+            Логин
             <input
               name="email"
               type="email"
               required
               maxLength={254}
               autoComplete="off"
-              placeholder="выданный адрес @example.test"
+              placeholder="name@example.test"
             />
           </label>
           <label>
-            Демонстрационный пароль
+            Пароль
             <input
               name="password"
               type="password"
@@ -331,7 +328,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
         {busy
           ? "Подождите…"
           : register
-            ? "Создать демонстрационный аккаунт"
+            ? "Создать аккаунт"
             : "Войти"}
       </button>
       {register && !ticket && !busy && (
@@ -339,9 +336,9 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           Новая попытка
         </button>
       )}
-      {register && loading && <p>Загрузка демонстрационной структуры…</p>}
+      {register && loading && <p>Загрузка учебной структуры…</p>}
       {register && !loading && !universities.length && (
-        <p>Демонстрационная структура пока недоступна. Попробуйте позже.</p>
+        <p>Учебная структура пока недоступна. Попробуйте позже.</p>
       )}
       {register && (
         <p className="form-footnote">

@@ -148,7 +148,7 @@ function StructureForm({
         </label>
       )}
       <label>
-        Вымышленное название
+        Название
         <input
           name="name"
           defaultValue={record?.name}

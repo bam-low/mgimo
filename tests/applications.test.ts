@@ -280,7 +280,7 @@ it("certificate completion needs real committed bytes; multipart upload and down
     Buffer.compare(Buffer.from(downloaded.content), Buffer.from(file.content)),
   ).toBe(0);
   expect(downloaded.headers["Content-Disposition"]).toMatch(
-    /^attachment; filename="demo-certificate-/,
+    /^attachment; filename="certificate-/,
   );
   expect(downloaded.headers["X-Content-Type-Options"]).toBe("nosniff");
   await expect(

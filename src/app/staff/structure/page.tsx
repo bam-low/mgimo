@@ -6,12 +6,18 @@ import { staffStructure } from "@/server/structure";
 import { AppNav } from "../../app-nav";
 import { StructureEditor } from "../../structure-forms";
 import { RefreshContext } from "../../forms";
+import { staffAttention } from "@/server/staff-attention";
+import { StaffAttention } from "../../staff-attention";
 export const dynamic = "force-dynamic";
 export default async function Page() {
-  const tree = await protectedPage(async () => {
+  const { tree, attention } = await protectedPage(async () => {
     const a = await actor(await headers());
     staff(a);
-    return staffStructure(a.membership.universityId);
+    const [tree, attention] = await Promise.all([
+      staffStructure(a.membership.universityId),
+      staffAttention(a),
+    ]);
+    return { tree, attention };
   });
   return (
     <main className="campus-shell">
@@ -21,6 +27,7 @@ export default async function Page() {
           <span>Рабочее пространство сотрудника</span>
         </div>
         <RefreshContext />
+        <StaffAttention counts={attention} />
         <header className="editorial-heading">
           <p className="eyebrow">Деканат / Структура</p>
           <h1>Учебная структура</h1>

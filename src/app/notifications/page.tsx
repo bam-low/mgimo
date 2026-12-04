@@ -6,7 +6,10 @@ import {
   NotificationShell,
   notificationDate,
 } from "./shared";
-import { NotificationRead } from "../notification-controls";
+import {
+  NotificationRead,
+  NotificationReadAll,
+} from "../notification-controls";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -34,6 +37,7 @@ export default async function Page({
         >
           Непрочитанные
         </Link>
+        {data.items.some((n) => !n.readAt) && <NotificationReadAll />}
       </nav>
       <section aria-label="Список уведомлений" className="notification-list">
         {!data.items.length ? (

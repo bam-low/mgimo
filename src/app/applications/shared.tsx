@@ -38,10 +38,6 @@ export function ApplicationShell({
         <header className="editorial-heading">
           <p className="eyebrow">Деканат / Заявки</p>
           <h1>{isStaff ? "Обработка заявок" : "Заявки и справки"}</h1>
-          <p>
-            Только вымышленные данные · Образцы не являются официальными
-            документами
-          </p>
         </header>
         {children}
       </Workspace>

@@ -19,8 +19,10 @@ import {
   notificationDetail,
   notificationCount,
   readNotification,
+  readAllNotifications,
 } from "../src/server/notifications";
 import { notificationHTTP } from "../src/server/notification-http";
+import { staffAttention } from "../src/server/staff-attention";
 if (!new URL(process.env.DATABASE_URL!).pathname.endsWith("_test"))
   throw Error("Требуется изолированная тестовая БД");
 const uni = "demo-university",
@@ -138,6 +140,61 @@ beforeAll(async () => {
   ({ a: foreign } = await fixture("STUDENT", universityId, true));
 });
 afterAll(() => db.$disconnect());
+it("сводка сотрудника считает только заявки своего вуза и закрыта для студента", async () => {
+  const before = await staffAttention(staff);
+  const app = await create();
+  expect((await staffAttention(staff)).submitted).toBe(before.submitted + 1);
+  await act(app.id, "TAKE");
+  const after = await staffAttention(staff);
+  expect(after.submitted).toBe(before.submitted);
+  expect(after.inProgress).toBe(before.inProgress + 1);
+  const { a: otherStaff } = await fixture("STAFF", foreign.membership.universityId);
+  expect(await staffAttention(otherStaff)).toMatchObject({ submitted: 0, inProgress: 0, portfolio: 0 });
+  await expect(staffAttention(student)).rejects.toMatchObject({ status: 403 });
+});
+it("«Прочитать все» отмечает только свои непрочитанные, с аудитом и защитой от чужого источника", async () => {
+  const { a: neighbour } = await fixture(),
+    mine = await create(),
+    theirs = await create(neighbour);
+  await act(mine.id, "TAKE");
+  await act(theirs.id, "TAKE");
+  const unread = (await notificationCount(student)).count,
+    otherBefore = (await notificationCount(neighbour)).count;
+  expect(unread).toBeGreaterThan(0);
+  const auditBefore = await db.auditLog.count({
+    where: { actorId: student.user.id, action: "NOTIFICATION_READ" },
+  });
+  const bad = new Headers(h);
+  bad.set("origin", "https://foreign.invalid");
+  expect(
+    (
+      await notificationHTTP(
+        new Request(origin + "/api/notifications/read-all", {
+          method: "POST",
+          headers: bad,
+          body: "{}",
+        }),
+        "readAll",
+      )
+    ).status,
+  ).toBe(403);
+  expect((await notificationCount(student)).count).toBe(unread);
+  await expect(readAllNotifications(student, { all: true })).rejects.toBeDefined();
+  const [first, second] = await Promise.all([
+    readAllNotifications(student, {}),
+    readAllNotifications(student, {}),
+  ]);
+  expect(first.read + second.read).toBe(unread);
+  expect((await notificationCount(student)).count).toBe(0);
+  expect((await notificationCount(neighbour)).count).toBe(otherBefore);
+  expect(
+    await db.auditLog.count({
+      where: { actorId: student.user.id, action: "NOTIFICATION_READ" },
+    }),
+  ).toBe(auditBefore + unread);
+  expect(await readAllNotifications(student, {})).toEqual({ read: 0 });
+  await expect(readAllNotifications(staff, {})).rejects.toMatchObject({ status: 403 });
+});
 it("решения прикрепления атомарны; отказ виден без учебного доступа, старый запрос не ведёт к новому", async () => {
   const { a } = await fixture("STUDENT", uni, true),
     req = await db.enrollmentRequest.create({

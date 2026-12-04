@@ -37,9 +37,9 @@ for (const width of [360, 1280])
       .getByRole("button", { name: "Создать демонстрационный аккаунт" })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Демонстрационный аккаунт создан" }),
+      page.getByRole("heading", { name: "Аккаунт создан" }),
     ).toBeVisible();
-    const name = await page.getByLabel("Вымышленный персонаж").inputValue();
+    const name = await page.getByLabel("Имя в Кампусе").inputValue();
     const email = await page.getByTestId("demo-email").inputValue();
     const password = await page.getByTestId("demo-password").inputValue();
     expect(email.endsWith("@example.test")).toBe(true);
@@ -66,9 +66,9 @@ for (const width of [360, 1280])
     async function login(user: string, pass: string) {
       await page.goto("/login");
       await page
-        .getByLabel("Демонстрационный логин", { exact: true })
+        .getByLabel("Логин", { exact: true })
         .fill(user);
-      const passwordInput = page.getByLabel("Демонстрационный пароль", {
+      const passwordInput = page.getByLabel("Пароль", {
         exact: true,
       });
       await expect(passwordInput).toBeVisible();

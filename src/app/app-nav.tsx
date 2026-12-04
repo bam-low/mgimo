@@ -132,7 +132,8 @@ export function AppNav({
               href={l.href}
               key={l.href}
               prefetch={false}
-              aria-label={l.label}
+              // Видимая подпись входит в имя ссылки (WCAG 2.5.3): «Пары» на телефоне, «Расписание» на компьютере.
+              aria-label={l.short ? `${l.short}, ${l.label}` : l.label}
               aria-current={active === l.href ? "page" : undefined}
               className={l.desktopOnly ? "nav-desktop-only" : undefined}
             >
@@ -153,18 +154,9 @@ export function AppNav({
           ))}
         <span className="nav-context">
           {role === "STAFF" ? "Рабочее пространство" : "Ваш учебный день"}
-          <small>
-            {role === "STAFF"
-              ? "Кампус"
-              : "Конкурсный концепт · Вымышленные данные"}
-          </small>
+          <small>Кампус</small>
         </span>
       </nav>
-      <p className="concept-note">
-        {role === "STUDENT"
-          ? "Конкурсный концепт · Вымышленные данные"
-          : "Вымышленные данные"}
-      </p>
     </>
   );
 }

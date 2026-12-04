@@ -5,6 +5,7 @@ import "./globals.css";
 import "./student-polish.css";
 import "./ux-polish.css";
 import "./design.css";
+import "./campus2.css";
 import { RussianValidation } from "./russian-validation";
 
 export const metadata: Metadata = platformMetadata;

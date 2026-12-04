@@ -13,6 +13,7 @@ import { GradeList } from "../../grade-list";
 import { GradePeriod, checkedPeriod } from "../../grade-period";
 import { GradeGroupScope } from "../../grade-group-scope";
 import { GradeForm, SubjectForm } from "../../grade-forms";
+import { AutoSubmitSelect } from "../../auto-submit-select";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -73,10 +74,6 @@ export default async function Page({
         <header className="editorial-heading">
           <p className="eyebrow">Деканат</p>
           <h1>Успеваемость</h1>
-          <p>
-            Только вымышленные данные. Дата по календарю вуза:{" "}
-            {a.membership.university.timezone}.
-          </p>
         </header>
         <StaffGradeTabs active={history ? "history" : "new"} />
         <p className="notice">
@@ -111,7 +108,7 @@ export default async function Page({
             )}
             <label>
               Студент
-              <select
+              <AutoSubmitSelect
                 aria-label="Студент"
                 name="student"
                 required
@@ -127,7 +124,7 @@ export default async function Page({
                     {!s.eligible ? " · только история" : ""}
                   </option>
                 ))}
-              </select>
+              </AutoSubmitSelect>
             </label>
             <button className="secondary" disabled={!roster.rows.length}>
               Открыть результаты

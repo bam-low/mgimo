@@ -234,119 +234,124 @@ export function PortfolioAdd({ today, full }: { today: string; full: boolean }) 
               autoComplete="off"
             />
           </label>
-          <label>
-            Формат мероприятия
-            <select name="format" defaultValue="IN_PERSON">
-              {options(portfolioFormats)}
-            </select>
-          </label>
-          <label>
-            Тип мероприятия
-            <select name="eventType" defaultValue="OTHER">
-              {options(portfolioEventTypes)}
-            </select>
-          </label>
-          <label>
-            Статус мероприятия
-            <select name="level" defaultValue="OTHER">
-              {options(portfolioLevels)}
-            </select>
-          </label>
-          <label>
-            Численность участников
-            <select name="participants" defaultValue="UNKNOWN">
-              {options(portfolioParticipants)}
-            </select>
-          </label>
-          <label>
-            Ссылка на правила
-            <input
-              type="url"
-              name="rulesUrl"
-              maxLength={500}
-              placeholder="https://"
-              inputMode="url"
-            />
-          </label>
-          <label>
-            Ссылка на мероприятие
-            <input
-              type="url"
-              name="eventUrl"
-              maxLength={500}
-              placeholder="https://"
-              inputMode="url"
-            />
-          </label>
         </div>
-        <fieldset className="portfolio-organizers">
-          <legend>Организаторы</legend>
-          {organizers.map((o, i) => (
-            <div className="portfolio-organizer-row" key={o.key}>
-              <label>
-                Тип организатора
-                <select
-                  value={o.type}
-                  required={!!o.name.trim()}
-                  onChange={(e) =>
-                    R(
-                      organizers.map((x) =>
-                        x.key === o.key ? { ...x, type: e.target.value } : x,
-                      ),
-                    )
-                  }
-                >
-                  <option value="">Выберите</option>
-                  {options(portfolioOrganizerTypes)}
-                </select>
-              </label>
-              <label>
-                Наименование организатора
-                <input
-                  value={o.name}
-                  maxLength={200}
-                  minLength={o.name ? 2 : undefined}
-                  onChange={(e) =>
-                    R(
-                      organizers.map((x) =>
-                        x.key === o.key ? { ...x, name: e.target.value } : x,
-                      ),
-                    )
-                  }
-                />
-              </label>
-              {i > 0 && (
-                <button
-                  type="button"
-                  className="secondary portfolio-organizer-remove"
-                  aria-label={`Убрать организатора ${i + 1}`}
-                  onClick={() => R(organizers.filter((x) => x.key !== o.key))}
-                >
-                  <Icon name="close" />
-                </button>
-              )}
-            </div>
-          ))}
-          {organizers.length < 3 && (
-            <button
-              type="button"
-              className="portfolio-add-organizer"
-              onClick={() =>
-                R([...organizers, { key: nextKey.current++, type: "", name: "" }])
-              }
-            >
-              <Icon name="plus" />
-              Добавить ещё организатора
-            </button>
-          )}
-        </fieldset>
-        <label>
-          Комментарий
-          <textarea name="comment" rows={2} maxLength={500} />
-        </label>
+        <details className="portfolio-more">
+          <summary>Подробнее о мероприятии · необязательно</summary>
+          <div className="portfolio-fields">
+            <label>
+              Формат мероприятия
+              <select name="format" defaultValue="IN_PERSON">
+                {options(portfolioFormats)}
+              </select>
+            </label>
+            <label>
+              Тип мероприятия
+              <select name="eventType" defaultValue="OTHER">
+                {options(portfolioEventTypes)}
+              </select>
+            </label>
+            <label>
+              Статус мероприятия
+              <select name="level" defaultValue="OTHER">
+                {options(portfolioLevels)}
+              </select>
+            </label>
+            <label>
+              Численность участников
+              <select name="participants" defaultValue="UNKNOWN">
+                {options(portfolioParticipants)}
+              </select>
+            </label>
+            <label>
+              Ссылка на правила
+              <input
+                type="url"
+                name="rulesUrl"
+                maxLength={500}
+                placeholder="https://"
+                inputMode="url"
+              />
+            </label>
+            <label>
+              Ссылка на мероприятие
+              <input
+                type="url"
+                name="eventUrl"
+                maxLength={500}
+                placeholder="https://"
+                inputMode="url"
+              />
+            </label>
+          </div>
+          <fieldset className="portfolio-organizers">
+            <legend>Организаторы</legend>
+            {organizers.map((o, i) => (
+              <div className="portfolio-organizer-row" key={o.key}>
+                <label>
+                  Тип организатора
+                  <select
+                    value={o.type}
+                    required={!!o.name.trim()}
+                    onChange={(e) =>
+                      R(
+                        organizers.map((x) =>
+                          x.key === o.key ? { ...x, type: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="">Выберите</option>
+                    {options(portfolioOrganizerTypes)}
+                  </select>
+                </label>
+                <label>
+                  Наименование организатора
+                  <input
+                    value={o.name}
+                    maxLength={200}
+                    minLength={o.name ? 2 : undefined}
+                    onChange={(e) =>
+                      R(
+                        organizers.map((x) =>
+                          x.key === o.key ? { ...x, name: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                {i > 0 && (
+                  <button
+                    type="button"
+                    className="secondary portfolio-organizer-remove"
+                    aria-label={`Убрать организатора ${i + 1}`}
+                    onClick={() => R(organizers.filter((x) => x.key !== o.key))}
+                  >
+                    <Icon name="close" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {organizers.length < 3 && (
+              <button
+                type="button"
+                className="portfolio-add-organizer"
+                onClick={() =>
+                  R([...organizers, { key: nextKey.current++, type: "", name: "" }])
+                }
+              >
+                <Icon name="plus" />
+                Добавить ещё организатора
+              </button>
+            )}
+          </fieldset>
+          <label>
+            Комментарий
+            <textarea name="comment" rows={2} maxLength={500} />
+          </label>
+        </details>
         <label className="check-line">
           <input type="checkbox" name="demo" required />
-          Файл демонстрационный: без настоящих документов и персональных данных
+          Подтверждаю, что документ подлинный и относится ко мне
         </label>
         {busy && (
           <progress max={100} value={progress} aria-label="Загрузка файла">

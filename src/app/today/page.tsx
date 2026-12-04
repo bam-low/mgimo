@@ -5,7 +5,7 @@ import { studentAnnouncements } from "@/server/announcements";
 import { nextExam } from "@/server/session";
 import { studentDeadlines } from "@/server/deadlines";
 import { HomeAnnouncements } from "../home-announcements";
-import { HomeUpcoming } from "../home-upcoming";
+import { HomeStats } from "../home-stats";
 import { Workspace } from "../workspace";
 import { headers } from "next/headers";
 import { actor, studentAccess } from "@/server/security";
@@ -53,11 +53,14 @@ export default async function Page() {
             study={study}
             notice={
               <>
-                <HomeUpcoming
+                <HomeStats
                   exam={exam}
                   deadlines={deadlines.active}
                   now={deadlines.serverNow}
                   today={deadlines.today}
+                  average={grades.summary.average}
+                  marks={grades.summary.count}
+                  applications={applications.rows}
                 />
                 <HomeAnnouncements
                   items={notices.items}

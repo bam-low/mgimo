@@ -7,10 +7,6 @@ export default function Page() {
       <p className="eyebrow">С возвращением</p>
       <h1>Вход в Кампус</h1>
       <p className="public-intro">Всё, что нужно для вашего учебного дня.</p>
-      <p className="demo-disclaimer">
-        Не вводите настоящие ФИО, email или личные пароли. Используйте только
-        выданные демонстрационные данные.
-      </p>
       <AuthForm />
       <Link className="public-switch" href="/register">
         Регистрация студента

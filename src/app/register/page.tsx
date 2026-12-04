@@ -10,10 +10,6 @@ export default function Page() {
         Выберите свой университет и учебную группу. После регистрации деканат
         проверит прикрепление.
       </p>
-      <p className="demo-disclaimer">
-        Не вводите настоящие ФИО, email или личные пароли. Используйте только
-        выданные демонстрационные данные.
-      </p>
       <AuthForm register />
       <Link className="public-switch" href="/login">
         Уже есть аккаунт? Войти

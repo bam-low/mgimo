@@ -223,7 +223,27 @@ export async function readSchedule(
     },
   });
   if (lessons.length > 500) throw new Denied(413);
-  const [group, changes, exams] = await Promise.all([
+  // Ближайшая пара после показанного периода (до двух недель): что ждёт студента,
+  // когда сегодня пары уже закончились или их нет.
+  const upcomingQuery =
+    a.membership.role === "STAFF" || (query.view ?? "today") !== "today"
+      ? Promise.resolve(null)
+      : db.scheduleEntry.findFirst({
+          where: {
+            OR: [
+              { groupId, groups: { none: {} } },
+              { groups: { some: { groupId, active: true } } },
+            ],
+            status: "SCHEDULED",
+            startsAt: {
+              gte: localInstant(to, "00:00", zone),
+              lt: localInstant(addDays(to, 14), "00:00", zone),
+            },
+          },
+          orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+          select: { title: true, room: true, startsAt: true, endsAt: true },
+        });
+  const [group, changes, exams, upcoming] = await Promise.all([
     db.studentGroup.findUniqueOrThrow({
       where: { id: groupId },
       select: { name: true },
@@ -268,6 +288,7 @@ export async function readSchedule(
             movedFromRoom: true,
           },
         }),
+    upcomingQuery,
   ]);
   const moved = new Map<string, (typeof changes)[number]>();
   for (const c of changes) if (!moved.has(c.entryId)) moved.set(c.entryId, c);
@@ -323,5 +344,13 @@ export async function readSchedule(
     view: query.view ?? "today",
     serverNow: new Date().toISOString(),
     lessons: items,
+    upcoming: upcoming
+      ? {
+          title: upcoming.title,
+          room: upcoming.room,
+          startsAt: upcoming.startsAt.toISOString(),
+          endsAt: upcoming.endsAt.toISOString(),
+        }
+      : null,
   };
 }

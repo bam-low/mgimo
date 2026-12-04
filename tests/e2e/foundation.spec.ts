@@ -21,14 +21,14 @@ test("STAFF transfer, revoke and controlled resubmission use real guards and ref
     .getByRole("button", { name: "Создать демонстрационный аккаунт" })
     .click();
   await expect(page.getByTestId("demo-email")).toBeVisible();
-  const name = await page.getByLabel("Вымышленный персонаж").inputValue();
+  const name = await page.getByLabel("Имя в Кампусе").inputValue();
   const email = await page.getByTestId("demo-email").inputValue(),
     password = await page.getByTestId("demo-password").inputValue();
   async function login(user: string, pass: string) {
     await page.goto("/login");
-    await page.getByLabel("Демонстрационный логин", { exact: true }).fill(user);
+    await page.getByLabel("Логин", { exact: true }).fill(user);
     await page
-      .getByLabel("Демонстрационный пароль", { exact: true })
+      .getByLabel("Пароль", { exact: true })
       .evaluate((element, value) => {
         (element as HTMLInputElement).value = value;
         element.dispatchEvent(new Event("input", { bubbles: true }));
