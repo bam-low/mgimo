@@ -381,9 +381,11 @@ test("applications: genuine certificate bytes, completion, immutable replacement
     await actions
       .getByRole("button", { name: "Применить действие", exact: true })
       .click();
+    // В работе по умолчанию предлагается «Завершить» — самый частый шаг сотрудника.
     await expect(actions.getByLabel("Действие", { exact: true })).toHaveValue(
-      "COMMENT",
+      "COMPLETE",
     );
+    await actions.getByLabel("Действие", { exact: true }).selectOption("COMMENT");
     await actions
       .getByLabel("Ответ / комментарий")
       .fill("Демо комментарий: вопрос рассмотрен.");

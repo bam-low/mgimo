@@ -3,7 +3,7 @@ import { test, expect, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { signInWithSession } from "./ui-sign-in";
 import { findPagedCard } from "./paging";
-import { demoStudent } from "./demo-names";
+import { demoStudent, demoStudentListed } from "./demo-names";
 
 test("STAFF: два курса, вторник и числитель → отмена → уведомление → две оценки и общий средний", async ({
   page,
@@ -358,7 +358,7 @@ test("STAFF: два курса, вторник и числитель → отм�
     const option = page
       .getByRole("combobox", { name: "Студент", exact: true })
       .locator("option")
-      .filter({ hasText: "Студент 1" });
+      .filter({ hasText: demoStudentListed(1) });
     const membershipId = (await option.getAttribute("value"))!;
     await page
       .getByRole("combobox", { name: "Студент", exact: true })

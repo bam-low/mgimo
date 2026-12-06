@@ -55,7 +55,7 @@ body {
 }
 .masthead-actions button,
 .campus-masthead .logout-control button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
@@ -619,7 +619,7 @@ input[type="radio"] {
 
 /* ---------- Уточнения после первого просмотра ---------- */
 .campus-masthead .masthead-actions button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   background: transparent;
@@ -1133,10 +1133,11 @@ p.badge {
     grid-template-columns: 1fr 1fr;
     flex: 0 0 220px;
     margin-right: 8px;
-    padding: 3px;
+    /* 44 px кнопки + рамка 1 px: строка остаётся ровной, 46 px */
+    padding: 1px;
   }
   .student-controls > .segmented > button {
-    min-height: 40px;
+    min-height: 44px;
     padding-inline: 12px;
   }
   .student-controls > .date-arrows > button:first-child { order: 2; }
@@ -1948,3 +1949,11 @@ button.demo-role:hover:not(:disabled) { border-color: var(--brand); background: 
 button.demo-role svg { flex: none; width: 24px; height: 24px; color: var(--brand); }
 button.demo-role span { display: grid; gap: 2px; }
 button.demo-role small { color: var(--muted); font-weight: 400; }
+/* Редактор пары: дата целиком видна и при крупном шрифте (200%) на узком экране */
+.lesson-inspector .localized-control > input[type="text"] {
+  min-width: 0;
+  padding-left: 10px;
+  padding-right: 6px;
+}
+/* Скелет занимает место рабочей области, но не повторяет её id и класс */
+.loading-workspace { grid-area: main; min-height: 0; overflow: hidden; }

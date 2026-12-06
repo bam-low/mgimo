@@ -19,7 +19,7 @@ test("STAFF transfer, revoke and controlled resubmission use real guards and ref
     .selectOption("program-1");
   await page.getByLabel("Группа", { exact: true }).selectOption("group-1");
   await page
-    .getByRole("button", { name: "Создать демонстрационный аккаунт" })
+    .getByRole("button", { name: "Создать аккаунт" })
     .click();
   await expect(page.getByTestId("demo-email")).toBeVisible();
   const name = await page.getByLabel("Имя в Кампусе").inputValue();

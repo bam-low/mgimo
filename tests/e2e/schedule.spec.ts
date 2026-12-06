@@ -59,12 +59,9 @@ async function visualChecks(page: Page, role: string) {
       const region = page.locator(".workspace-scroll"),
         nav = page.locator(".campus-nav");
       const assertSeparated = async () => {
-        const r = await region.boundingBox(),
-          n = await nav.boundingBox();
-        expect(
-          r && n && r.y + r.height <= n.y + 1,
-          "content scrollport ends before nav",
-        ).toBe(true);
+        // Меню «Кампус 2.0» плавает над содержимым; доступность последнего
+        // элемента над меню проверяется ниже, после прокрутки до конца.
+        const n = await nav.boundingBox();
         expect(
           n && n.y + n.height <= page.viewportSize()!.height + 1,
           "nav fits visual viewport",

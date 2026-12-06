@@ -3,7 +3,7 @@ import { test, expect, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { signInWithSession } from "./ui-sign-in";
 import { findPagedCard } from "./paging";
-import { demoGroup, demoStudent } from "./demo-names";
+import { demoGroup, demoStudent, demoStudentListed } from "./demo-names";
 
 test("Расписание → успеваемость: общий Subject, обязательная группа, перевод и сохранённая история", async ({
   page,
@@ -152,16 +152,16 @@ test("Расписание → успеваемость: общий Subject, о�
   const otherMembership = await page
     .getByLabel("Студент", { exact: true })
     .locator("option")
-    .filter({ hasText: "Студент 2" })
+    .filter({ hasText: demoStudentListed(2) })
     .getAttribute("value");
   await pickGroup("group-1");
   const students = page.getByLabel("Студент", { exact: true });
   await expect(
-    students.locator("option").filter({ hasText: "Студент 2" }),
+    students.locator("option").filter({ hasText: demoStudentListed(2) }),
   ).toHaveCount(0);
   const membershipId = (await students
     .locator("option")
-    .filter({ hasText: "Студент 1" })
+    .filter({ hasText: demoStudentListed(1) })
     .getAttribute("value"))!;
   await capture("03-group-a-roster");
   async function openStudent(id: string) {

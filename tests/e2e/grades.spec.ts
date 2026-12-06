@@ -2,6 +2,7 @@ import { gradeRows } from "./grade-rows";
 import { signInWithSession } from "./ui-sign-in";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { demoStudentListed } from "./demo-names";
 test("STAFF selects student and subject, records marks and credit; personal student history and audited corrections", async ({
   page,
   browser,
@@ -37,7 +38,7 @@ test("STAFF selects student and subject, records marks and credit; personal stud
   const studentOption = page
     .getByLabel("Студент", { exact: true })
     .locator("option")
-    .filter({ hasText: "Студент 1" });
+    .filter({ hasText: demoStudentListed(1) });
   // The fixture roster is paginated; follow the real links if other tests created students.
   await expect(page.getByLabel("Студент", { exact: true })).toBeVisible();
   for (let n = 0; (await studentOption.count()) === 0 && n < 10; n++) {

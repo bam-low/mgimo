@@ -7,3 +7,6 @@ export const demoGroup = (n: 1 | 2) =>
   historical ? `Демо-группа ${n}` : n === 1 ? "ИТ-101" : "МН-101";
 export const demoStudent = (n: 1 | 2) =>
   historical ? `Демо Студент ${n}` : n === 1 ? "Анна Смирнова" : "Илья Козлов";
+/** Студент в выпадающих списках сотрудника: «Фамилия Имя · группа». */
+export const demoStudentListed = (n: 1 | 2) =>
+  historical ? `Студент ${n}` : n === 1 ? "Смирнова Анна" : "Козлов Илья";

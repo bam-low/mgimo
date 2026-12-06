@@ -14,7 +14,7 @@ export default function Loading() {
           <span key={i} className="skeleton skeleton-nav" />
         ))}
       </nav>
-      <div className="workspace-scroll" id="workspace">
+      <div className="loading-workspace">
         <p className="sr-only" role="status">
           Загружаем раздел…
         </p>
