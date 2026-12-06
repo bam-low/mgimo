@@ -33,7 +33,7 @@ export default async function Page() {
           <p className="eyebrow"><Term k="office" /> / Структура</p>
           <h1>Учебная структура</h1>
           <p>
-            <Term k="faculties" />, <Term k="programs" /> и группы — в одном контексте.
+            <Term k="faculties" />, <Term k="programs" lower /> и группы — в одном контексте.
           </p>
         </header>
         <p className="notice">
