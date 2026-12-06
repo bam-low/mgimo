@@ -22,7 +22,7 @@ export const tablePolicy = {
   DeadlineDone: ["SELECT", "INSERT", "DELETE"],
   AccessLink: ["SELECT", "INSERT", "UPDATE"],
   Attendance: ["SELECT", "INSERT", "UPDATE"],
-  CalendarFeed: ["SELECT", "INSERT", "UPDATE"],
+  CalendarFeed: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   Grade: ["SELECT", "INSERT", "UPDATE"],
   Semester: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   Teacher: ["SELECT", "INSERT", "UPDATE"],

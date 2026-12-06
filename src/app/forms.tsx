@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+import { clearOfflineCache } from "./pwa-register";
 import { useRouter } from "next/navigation";
 type Group = { id: string; name: string };
 type Program = Group & { groups: Group[] };
@@ -434,7 +435,10 @@ export function Logout() {
               headers: { "Content-Type": "application/json" },
               body: "{}",
             });
-            if (r.ok) window.location.replace("/login");
+            if (r.ok) {
+              await clearOfflineCache();
+              window.location.replace("/login");
+            }
             else E("Выход не выполнен. Повторите попытку.");
           } catch {
             E("Выход не выполнен. Проверьте соединение и повторите попытку.");

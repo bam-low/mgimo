@@ -1,4 +1,7 @@
 import { Term } from "@/app/org-term";
+import { CalendarLink } from "../calendar-link";
+import { hasCalendarLink } from "@/server/calendar";
+import { orgView } from "@/server/organization";
 import { Icon } from "../ui-icon";
 import { Workspace } from "../workspace";
 import { AppNav } from "../app-nav";
@@ -58,6 +61,9 @@ export default async function Page({
     }),
   );
   const selected = last?.targetGroup;
+  const studyOk = m.status === "APPROVED" && studyActive;
+  const calendar = studyOk ? await protectedPage(() => hasCalendarLink(a)) : false;
+  const on = orgView(m.university).modules;
   return (
     <main className="panel campus-shell student-profile">
       <AppNav
@@ -225,21 +231,27 @@ export default async function Page({
                   Посмотреть расписание
                   <Icon name="arrow" />
                 </Link>
-                <Link href="/applications">
-                  <Icon name="document" />
-                  Мои заявки и справки
-                  <Icon name="arrow" />
-                </Link>
-                <Link href="/deadlines">
-                  <Icon name="clock" />
-                  Дедлайны
-                  <Icon name="arrow" />
-                </Link>
-                <Link href="/portfolio">
-                  <Icon name="award" />
-                  Портфолио и достижения
-                  <Icon name="arrow" />
-                </Link>
+                {on.applications && (
+                  <Link href="/applications">
+                    <Icon name="document" />
+                    Мои заявки и справки
+                    <Icon name="arrow" />
+                  </Link>
+                )}
+                {on.deadlines && (
+                  <Link href="/deadlines">
+                    <Icon name="clock" />
+                    Дедлайны
+                    <Icon name="arrow" />
+                  </Link>
+                )}
+                {on.portfolio && (
+                  <Link href="/portfolio">
+                    <Icon name="award" />
+                    Портфолио и достижения
+                    <Icon name="arrow" />
+                  </Link>
+                )}
               </>
             )}
             <Link href="/notifications">
@@ -253,6 +265,7 @@ export default async function Page({
             </p>
           </aside>
         </div>
+        {studyOk && <CalendarLink active={calendar} />}
       </Workspace>
     </main>
   );

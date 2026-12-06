@@ -4,6 +4,8 @@ import { protectedPage } from "@/server/page";
 import { AppNav } from "../../app-nav";
 import { Workspace } from "../../workspace";
 import { RenameSelfForm } from "../../access-forms";
+import { CalendarLink } from "../../calendar-link";
+import { hasCalendarLink } from "@/server/calendar";
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
@@ -13,6 +15,7 @@ export default async function Page() {
     return a;
   });
   const [firstName = "", ...rest] = a.user.name.split(" ");
+  const calendar = await protectedPage(() => hasCalendarLink(a));
   return (
     <main className="campus-shell student-profile">
       <AppNav role="TEACHER" active="/teacher/profile" />
@@ -42,6 +45,7 @@ export default async function Page() {
           <RenameSelfForm firstName={firstName} lastName={rest.join(" ")} />
           <p className="profile-hint">Забыли пароль — попросите в администрации ссылку для смены пароля.</p>
         </section>
+        <CalendarLink active={calendar} />
       </Workspace>
     </main>
   );
