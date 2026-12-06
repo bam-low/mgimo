@@ -92,5 +92,7 @@ node node_modules/next/dist/bin/next dev --hostname 127.0.0.1
 | [Требования](docs/PRD.md) и [решения](docs/DECISIONS.md) | Объём MVP и его изменения |
 | [Архитектура](docs/ARCHITECTURE.md) и [дизайн](docs/DESIGN.md) | Устройство системы и визуальные правила |
 | [Локальное демо](docs/LOCAL_DEMO.md) | Воспроизведение сценариев на своём компьютере |
+| [Установка за 15 минут](docs/INSTALL.md) | Docker Compose на сервер организации: база, миграции, HTTPS, мастер первого запуска |
+| Руководства: [студент](docs/guides/STUDENT.md), [преподаватель](docs/guides/TEACHER.md), [сотрудник](docs/guides/STAFF.md) | По странице на роль, со скриншотами с телефона |
 | [Обновление VPS](docs/VPS_UPDATE_RUNBOOK.md) и [развёртывание](docs/VPS_DEPLOY_RUNBOOK.md) | Подпись, резервная копия, миграции, откат |
 | [Правила работы с ИИ](AGENTS.md) | Ветки, PR, тесты, запреты |
