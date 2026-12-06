@@ -11,7 +11,7 @@ import { changeAccess } from "@/server/access";
 /** Приглашения, импорт учащихся, сброс пароля и исправление ФИО — только деканат. */
 export async function POST(request: Request) {
   try {
-    sameOrigin(request);
+    sameOrigin(request, 120_000);
     const a = await actor(request.headers);
     staff(a);
     await limited("access-write:" + a.user.id, 60, 60000);

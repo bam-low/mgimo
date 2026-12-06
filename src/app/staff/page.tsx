@@ -1,3 +1,4 @@
+import { Term } from "@/app/org-term";
 import { Workspace } from "../workspace";
 import { AppNav } from "../app-nav";
 import Link from "next/link";
@@ -59,7 +60,7 @@ export default async function Page({
         </div>
         <header className="editorial-heading">
           <div>
-            <p className="eyebrow">Деканат / Студенты</p>
+            <p className="eyebrow"><Term k="office" /> / Студенты</p>
             <h1>Очередь прикреплений</h1>
             <p>Подтверждение учебной группы и управление доступом.</p>
           </div>

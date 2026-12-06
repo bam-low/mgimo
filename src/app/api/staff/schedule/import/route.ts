@@ -11,7 +11,7 @@ import { importSchedule } from "@/server/schedule-import";
 /** Предпросмотр (confirm: false) или публикация (confirm: true) расписания из CSV. */
 export async function POST(request: Request) {
   try {
-    sameOrigin(request);
+    sameOrigin(request, 600_000);
     const a = await actor(request.headers);
     staff(a);
     await limited("schedule-import:" + a.user.id, 20, 60000);

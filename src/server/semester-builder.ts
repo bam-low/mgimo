@@ -1009,6 +1009,8 @@ export async function changeBuilder(
         semesterId,
         programId,
         ...fields,
+        // Ссылку на онлайн-занятие меняет отдельное действие, правка правил её сохраняет.
+        onlineUrl: old?.onlineUrl ?? null,
         version: (old?.version ?? 0) + 1,
       };
       await addGeneration(

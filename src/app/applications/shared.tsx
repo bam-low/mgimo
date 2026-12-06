@@ -1,3 +1,5 @@
+import { Term } from "@/app/org-term";
+import { requireModule } from "@/server/organization";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { actor, staff, studentAccess } from "@/server/security";
@@ -8,6 +10,7 @@ import { RefreshContext } from "../forms";
 export async function applicationPageActor(isStaff: boolean) {
   return protectedPage(async () => {
     const a = await actor(await headers());
+    requireModule(a, "applications");
     if (isStaff) staff(a);
     else studentAccess(a);
     return a;
@@ -31,12 +34,12 @@ export function ApplicationShell({
           <span>
             {isStaff
               ? "Рабочее пространство сотрудника"
-              : "Ваши обращения в деканат"}
+              : <>Ваши обращения в <Term k="officeAcc" /></>}
           </span>
         </div>
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат / Заявки</p>
+          <p className="eyebrow"><Term k="office" /> / Заявки</p>
           <h1>{isStaff ? "Обработка заявок" : "Заявки и справки"}</h1>
         </header>
         {children}

@@ -1,3 +1,4 @@
+import { moduleOn } from "@/lib/terms";
 import { civilDay } from "@/lib/semester";
 import { z } from "zod";
 import { db } from "./db";
@@ -220,9 +221,12 @@ export async function readSchedule(
       status: true,
       version: true,
       semesterId: true,
+      onlineUrl: true,
+      template: { select: { onlineUrl: true } },
     },
   });
   if (lessons.length > 500) throw new Denied(413);
+  const sessionOn = moduleOn(a.membership.university.disabledModules, "session");
   // Ближайшая пара после показанного периода (до двух недель): что ждёт студента,
   // когда сегодня пары уже закончились или их нет.
   const upcomingQuery =
@@ -261,7 +265,7 @@ export async function readSchedule(
     }),
     // Экзамены и зачёты сессии своей группы — в общем списке дня студента.
     // В ручном редакторе сотрудника их нет: там правятся только пары.
-    a.membership.role === "STAFF"
+    a.membership.role === "STAFF" || !sessionOn
       ? Promise.resolve([])
       : db.exam.findMany({
           where: {
@@ -293,10 +297,11 @@ export async function readSchedule(
   const moved = new Map<string, (typeof changes)[number]>();
   for (const c of changes) if (!moved.has(c.entryId)) moved.set(c.entryId, c);
   const items = [
-    ...lessons.map((l) => {
+    ...lessons.map(({ template, onlineUrl, ...l }) => {
       const m = l.status === "SCHEDULED" ? moved.get(l.id) : undefined;
       return {
         ...l,
+        online: onlineUrl ?? template?.onlineUrl ?? null,
         startsAt: l.startsAt.toISOString(),
         endsAt: l.endsAt.toISOString(),
         kind: "LESSON" as const,
@@ -319,6 +324,7 @@ export async function readSchedule(
       status: e.status,
       version: e.version,
       semesterId: null,
+      online: null,
       kind: "EXAM" as const,
       examKind: e.kind,
       moved:
@@ -353,4 +359,65 @@ export async function readSchedule(
         }
       : null,
   };
+}
+
+/** Ссылка на онлайн-занятие: только https, без логинов и паролей в адресе. */
+export const onlineUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => {
+    if (v === "") return true;
+    try {
+      const u = new URL(v);
+      return u.protocol === "https:" && !!u.hostname && !u.username && !u.password;
+    } catch {
+      return false;
+    }
+  }, "Нужна ссылка, начинающаяся с https://");
+
+const onlineInput = z
+  .object({
+    entryId: id,
+    version: z.number().int().positive(),
+    url: onlineUrl,
+    /** true — для всей серии занятий из конструктора семестра. */
+    series: z.boolean(),
+  })
+  .strict();
+
+export async function setOnlineLink(actorId: string, universityId: string, input: unknown) {
+  const d = onlineInput.parse(input);
+  return db.$transaction(async (tx) => {
+    await requireStaff(tx, actorId, universityId);
+    const entry = await tx.scheduleEntry.findFirst({
+      where: { id: d.entryId, status: { not: "DELETED" }, group: { program: { faculty: { universityId } } } },
+      select: { id: true, version: true, templateId: true },
+    });
+    if (!entry) throw new Denied(404);
+    if (entry.version !== d.version) throw new Denied(409);
+    const url = d.url || null;
+    if (d.series && entry.templateId) {
+      await tx.scheduleTemplate.updateMany({
+        where: { id: entry.templateId, universityId },
+        data: { onlineUrl: url },
+      });
+      // Отдельные ссылки пар серии больше не перекрывают общую.
+      await tx.scheduleEntry.updateMany({
+        where: { templateId: entry.templateId, universityId },
+        data: { onlineUrl: null },
+      });
+    } else {
+      await tx.scheduleEntry.update({ where: { id: entry.id }, data: { onlineUrl: url } });
+    }
+    await tx.auditLog.create({
+      data: {
+        actorId,
+        universityId,
+        targetId: d.series && entry.templateId ? entry.templateId : entry.id,
+        action: url ? "LESSON_ONLINE_SET" : "LESSON_ONLINE_CLEAR",
+      },
+    });
+    return { ok: true };
+  });
 }

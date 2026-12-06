@@ -69,6 +69,10 @@
     {
       "name": "20261204110000_journal_attendance",
       "sha256": "15244c11f5a77993646f18cc87c30e3e557a04700caabb7f46893cdcb9043604"
+    },
+    {
+      "name": "20261206100000_org_settings_calendar",
+      "sha256": "06f921c7366a451ef3c5ef0b57eb25b2f030cf1b1dcc4f3d02a9ef6ac16165c9"
     }
   ],
   "addedTables": [
@@ -85,7 +89,8 @@
     "Deadline",
     "DeadlineDone",
     "AccessLink",
-    "Attendance"
+    "Attendance",
+    "CalendarFeed"
   ],
   "addedColumns": {
     "StudentGroup": [
@@ -108,6 +113,21 @@
       "entryId",
       "entrySlot",
       "comment"
+    ],
+    "University": [
+      "brandColor",
+      "disabledModules",
+      "kind",
+      "logo",
+      "logoType",
+      "settingsVersion",
+      "tagline"
+    ],
+    "ScheduleEntry": [
+      "onlineUrl"
+    ],
+    "ScheduleTemplate": [
+      "onlineUrl"
     ]
   }
 }

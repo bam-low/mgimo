@@ -369,9 +369,12 @@ it("history survives group transfer; revoke, inactive actors and foreign univers
     reason: "Демо перевод",
   });
   const current = await actor(studentHeaders);
-  expect(
-    (await applicationDetail(current, app.id)).submittedGroupName,
-  ).toContain("Демо-группа 1");
+  // Название группы на момент подачи, а не после перевода (имена демо-данных меняет сид).
+  const before = await db.studentGroup.findUniqueOrThrow({ where: { id: "group-1" } });
+  const after = await db.studentGroup.findUniqueOrThrow({ where: { id: "group-2" } });
+  const submitted = (await applicationDetail(current, app.id)).submittedGroupName;
+  expect(submitted).toContain(before.name);
+  expect(submitted).not.toContain(after.name);
   expect(
     (await downloadApplicationDocument(current, app.id)).content.length,
   ).toBe(file.content.length);

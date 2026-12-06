@@ -1,3 +1,5 @@
+import { Term } from "@/app/org-term";
+import { requireModule } from "@/server/organization";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { actor, staff } from "@/server/security";
@@ -49,6 +51,7 @@ export default async function Page({
   const byStudent = q.view === "students";
   const data = await protectedPage(async () => {
     const a = await actor(await headers());
+    requireModule(a, "portfolio");
     staff(a);
     const queue = (await staffPortfolioQueue(a)).items;
     const students = byStudent ? await staffPortfolioStudents(a) : [];
@@ -67,12 +70,12 @@ export default async function Page({
       <Workspace>
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат / Портфолио</p>
+          <p className="eyebrow"><Term k="office" /> / Портфолио</p>
           <h1>Портфолио студентов</h1>
           <p>
             Подтверждённые достижения учитываются при переводе на бюджетное
             место и назначении повышенной стипендии. Работы «Только для вас»
-            деканату не видны.
+            <Term k="officeDat" /> не видны.
           </p>
         </header>
         <nav className="mode-tabs" aria-label="Режим портфолио">
@@ -130,7 +133,7 @@ export default async function Page({
                 <Cards items={data.items} timezone={data.timezone} />
               ) : (
                 <p className="notice">
-                  У студента нет работ, отправленных в деканат.
+                  У студента нет работ, отправленных в <Term k="officeAcc" />.
                 </p>
               )
             ) : (

@@ -1,7 +1,7 @@
 // Owner-only preparation; never imported by the application or deployment build.
 export const runtimeRole = "campus_runtime";
 export const tablePolicy = {
-  University: ["SELECT"],
+  University: ["SELECT", "UPDATE"],
   Faculty: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   Program: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   StudentGroup: ["SELECT", "INSERT", "UPDATE", "DELETE"],
@@ -22,6 +22,7 @@ export const tablePolicy = {
   DeadlineDone: ["SELECT", "INSERT", "DELETE"],
   AccessLink: ["SELECT", "INSERT", "UPDATE"],
   Attendance: ["SELECT", "INSERT", "UPDATE"],
+  CalendarFeed: ["SELECT", "INSERT", "UPDATE"],
   Grade: ["SELECT", "INSERT", "UPDATE"],
   Semester: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   Teacher: ["SELECT", "INSERT", "UPDATE"],

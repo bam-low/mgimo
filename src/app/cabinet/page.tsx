@@ -1,3 +1,4 @@
+import { Term } from "@/app/org-term";
 import { Icon } from "../ui-icon";
 import { Workspace } from "../workspace";
 import { AppNav } from "../app-nav";
@@ -113,14 +114,14 @@ export default async function Page({
                 <dd>{m.university.name}</dd>
               </div>
               <div>
-                <dt>Факультет</dt>
+                <dt><Term k="faculty" /></dt>
                 <dd>
                   {enrollment?.group.program.faculty.name ??
                     "После подтверждения прикрепления"}
                 </dd>
               </div>
               <div>
-                <dt>Направление</dt>
+                <dt><Term k="program" /></dt>
                 <dd>
                   {enrollment?.group.program.name ??
                     "После подтверждения прикрепления"}

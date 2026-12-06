@@ -1,5 +1,4 @@
-import { headers } from "next/headers";
-import { actor } from "@/server/security";
+import { moduleActor } from "@/server/organization";
 import { protectedPage } from "@/server/page";
 import { studentSession } from "@/server/session";
 import { examKindLabel, countdownLabel } from "@/lib/session";
@@ -22,7 +21,7 @@ function weekday(day: string) {
 
 export default async function Page() {
   const data = await protectedPage(async () =>
-    studentSession(await actor(await headers())),
+    studentSession(await moduleActor("session")),
   );
   const upcoming = data.items.filter((i) => i.upcoming);
   const rest = data.items.filter((i) => !i.upcoming).reverse();

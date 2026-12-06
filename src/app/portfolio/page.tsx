@@ -1,5 +1,4 @@
-import { headers } from "next/headers";
-import { actor } from "@/server/security";
+import { moduleActor } from "@/server/organization";
 import { protectedPage } from "@/server/page";
 import { studentPortfolio } from "@/server/portfolio";
 import { PORTFOLIO_HINT } from "@/lib/portfolio";
@@ -12,7 +11,7 @@ import { PortfolioAdd, OwnPortfolioActions } from "../portfolio-forms";
 export const dynamic = "force-dynamic";
 export default async function Page() {
   const data = await protectedPage(async () =>
-    studentPortfolio(await actor(await headers())),
+    studentPortfolio(await moduleActor("portfolio")),
   );
   const count = (s: string) => data.items.filter((i) => i.status === s).length;
   return (

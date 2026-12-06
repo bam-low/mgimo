@@ -2,7 +2,11 @@ import { NotificationBadge } from "./notification-badge";
 import Link from "next/link";
 import { Logout } from "./forms";
 import { Icon, type IconName } from "./ui-icon";
-export function AppNav({
+import { currentOrg } from "@/server/organization";
+import { termsFor, type ModuleKey } from "@/lib/terms";
+import { BrandStyle } from "./brand-style";
+
+export async function AppNav({
   role,
   active,
   canStudy = true,
@@ -19,7 +23,11 @@ export function AppNav({
     short?: string;
     /** На телефоне раздел открывается с главной, нижнее меню не перегружаем. */
     desktopOnly?: boolean;
+    /** Раздел выключаемого модуля: пропадает, если организация его выключила. */
+    module?: ModuleKey;
   };
+  const org = await currentOrg();
+  const t = org?.terms ?? termsFor("UNIVERSITY");
   const links: NavLink[] =
     role === "TEACHER"
       ? [
@@ -49,21 +57,29 @@ export function AppNav({
           },
           {
             href: "/staff",
-            label: "Студенты",
-            short: "Студенты",
+            label: t.students,
+            short: t.students,
             icon: "people",
           },
-          { href: "/staff/applications", label: "Заявки", icon: "document" },
+          { href: "/staff/applications", label: "Заявки", icon: "document", module: "applications" },
           {
             href: "/staff/announcements",
             label: "Объявления",
             short: "Новости",
             icon: "megaphone",
+            module: "announcements",
           },
           {
             href: "/staff/portfolio",
             label: "Портфолио",
             icon: "award",
+            desktopOnly: true,
+            module: "portfolio",
+          },
+          {
+            href: "/staff/settings",
+            label: "Настройки",
+            icon: "settings",
             desktopOnly: true,
           },
         ]
@@ -74,6 +90,7 @@ export function AppNav({
             label: "Объявления",
             icon: "megaphone",
             desktopOnly: true,
+            module: "announcements",
           },
           {
             href: "/schedule",
@@ -87,17 +104,19 @@ export function AppNav({
             short: "Оценки",
             icon: "book",
           },
-          { href: "/applications", label: "Заявки", icon: "document" },
+          { href: "/applications", label: "Заявки", icon: "document", module: "applications" },
           {
             href: "/portfolio",
             label: "Портфолио",
             icon: "award",
             desktopOnly: true,
+            module: "portfolio",
           },
           { href: "/cabinet", label: "Профиль", icon: "user" },
         ];
   return (
     <>
+      <BrandStyle org={org} />
       <a className="skip-link" href="#workspace">
         К содержанию
       </a>
@@ -114,27 +133,38 @@ export function AppNav({
                 : "/cabinet"
           }
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
-          <img
-            className="brand-logo"
-            src="/brand/campus-logo.svg"
-            alt="Кампус"
-            width={115}
-            height={38}
-          />
-          <span className="brand-sub">Цифровой деканат</span>
+          {org?.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- логотип организации из базы
+            <img className="brand-logo brand-logo-custom" src={org.logo} alt={org.name} height={38} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- static brand SVG
+            <img
+              className="brand-logo"
+              src="/brand/campus-logo.svg"
+              alt="Кампус"
+              width={115}
+              height={38}
+            />
+          )}
+          <span className="brand-sub">{org?.tagline ?? t.tagline}</span>
         </Link>
         <span className="edition">
-          {role === "STAFF" ? "ДЕКАНАТ" : role === "TEACHER" ? "ПРЕПОДАВАТЕЛЬ" : "СТУДЕНТ"}
+          {role === "STAFF" ? t.officeBadge : role === "TEACHER" ? "ПРЕПОДАВАТЕЛЬ" : t.studentBadge}
         </span>
         <div className="masthead-actions">
           {role === "STUDENT" && <NotificationBadge />}
+          {role === "STAFF" && (
+            <Link className="masthead-settings" href="/staff/settings" aria-label="Настройки организации" prefetch={false}>
+              <Icon name="settings" />
+            </Link>
+          )}
           <Logout />
         </div>
       </header>
       <nav className="campus-nav" aria-label="Разделы платформы">
         {links
           .filter((l) => role !== "STUDENT" || canStudy || l.href === "/cabinet")
+          .filter((l) => !l.module || !org || org.modules[l.module])
           .map((l) => (
             <Link
               href={l.href}
@@ -162,7 +192,7 @@ export function AppNav({
           ))}
         <span className="nav-context">
           {role === "STUDENT" ? "Ваш учебный день" : "Рабочее пространство"}
-          <small>Кампус</small>
+          <small>{org?.name ?? "Кампус"}</small>
         </span>
       </nav>
     </>

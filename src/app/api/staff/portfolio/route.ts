@@ -1,3 +1,4 @@
+import { requireModule } from "@/server/organization";
 import {
   actor,
   staff,
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const a = await actor(request.headers);
+    requireModule(a, "portfolio");
     staff(a);
     await limited("portfolio-review:" + a.user.id, 60, 60000);
     return Response.json(await decidePortfolio(a, await readJSON(request)), {

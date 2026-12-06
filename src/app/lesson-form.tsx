@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { LessonTitleField } from "./lesson-title-field";
 import { ScheduleField } from "./schedule-field";
 import { Icon } from "./ui-icon";
+import { OnlineLinkForm } from "./online-link-form";
 import { useRouter } from "next/navigation";
 import {
   dayKey,
@@ -315,6 +316,7 @@ export function LessonEditor({
         <p className="footnote">
           Время: {timezone}.
         </p>
+        {lesson && lesson.status !== "CANCELLED" && <OnlineLinkForm lesson={lesson} />}
         {lesson?.semesterId ? (
           <div className="notice semester-lesson-note">
             <p>

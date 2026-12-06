@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PublicShell } from "../public-shell";
+import { BrandedShell } from "../branded-shell";
 export const metadata = { title: "Политика конфиденциальности · Кампус" };
 
 /**
@@ -8,7 +8,7 @@ export const metadata = { title: "Политика конфиденциальн�
  */
 export default function Page() {
   return (
-    <PublicShell>
+    <BrandedShell>
       <p className="eyebrow">Документы</p>
       <h1>Политика конфиденциальности</h1>
       <div className="privacy-text">
@@ -47,6 +47,6 @@ export default function Page() {
       <Link className="public-switch" href="/login">
         Ко входу
       </Link>
-    </PublicShell>
+    </BrandedShell>
   );
 }

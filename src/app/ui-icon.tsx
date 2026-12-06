@@ -81,6 +81,14 @@ const paths = {
   ),
   "chevron-right": <path d="m9 5 7 7-7 7" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1" />
+    </>
+  ),
+  video: <path d="M3 7h12v10H3Zm12 4 6-3v8l-6-3" />,
+  phone: <path d="M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm3 17h2" />,
 } satisfies Record<string, React.ReactNode>;
 export type IconName = keyof typeof paths;
 export function Icon({

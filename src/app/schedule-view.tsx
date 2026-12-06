@@ -371,6 +371,17 @@ export function ScheduleView({
                             </span>
                           )}
                         </div>
+                        {state.lesson.online && (
+                          <a
+                            className="online-join"
+                            href={state.lesson.online}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Icon name="video" />
+                            Подключиться к занятию
+                          </a>
+                        )}
                       </div>
                       <Image
                         src="/design/study-desk.svg"
@@ -514,6 +525,17 @@ export function ScheduleView({
                                 <h3>{l.title}</h3>
                                 {l.room && <p>Аудитория {l.room}</p>}
                                 {l.teacher && <p>{l.teacher}</p>}
+                                {l.online && l.status !== "CANCELLED" && (
+                                  <a
+                                    className="online-link"
+                                    href={l.online}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <Icon name="video" />
+                                    Онлайн-занятие
+                                  </a>
+                                )}
                               </div>
                               {l.status === "CANCELLED" ? (
                                 <span className="badge">Отменено</span>

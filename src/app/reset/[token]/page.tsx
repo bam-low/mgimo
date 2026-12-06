@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PublicShell } from "../../public-shell";
+import { BrandedShell } from "../../branded-shell";
 import { ResetForm } from "../../access-forms";
 import { inspectLink } from "@/server/access";
 import { Denied } from "@/server/errors";
@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
     problem = e.message;
   }
   return (
-    <PublicShell>
+    <BrandedShell>
       <p className="eyebrow">Смена пароля</p>
       {problem ? (
         <>
@@ -32,6 +32,6 @@ export default async function Page({ params }: { params: Promise<{ token: string
       <Link className="public-switch" href="/login">
         Ко входу
       </Link>
-    </PublicShell>
+    </BrandedShell>
   );
 }

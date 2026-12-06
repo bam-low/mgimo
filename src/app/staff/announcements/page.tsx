@@ -1,3 +1,5 @@
+import { Term } from "@/app/org-term";
+import { requireModule } from "@/server/organization";
 import { headers } from "next/headers";
 import { StaffNewsTabs } from "../../staff-news-tabs";
 import { actor, staff } from "@/server/security";
@@ -13,6 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const { tree, data } = await protectedPage(async () => {
     const a = await actor(await headers());
+    requireModule(a, "announcements");
     staff(a);
     const [tree, data] = await Promise.all([
       staffStructure(a.membership.universityId),
@@ -26,7 +29,7 @@ export default async function Page() {
       <Workspace>
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат / Объявления</p>
+          <p className="eyebrow"><Term k="office" /> / Объявления</p>
           <h1>Объявления</h1>
           <p>
             Короткие сообщения для всего вуза, факультета, направления или

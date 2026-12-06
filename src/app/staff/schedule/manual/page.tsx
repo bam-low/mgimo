@@ -1,3 +1,4 @@
+import { Term } from "@/app/org-term";
 import { ScheduleManagement } from "../../../schedule-management";
 import { ScheduleField } from "../../../schedule-field";
 import { GroupFilterField } from "../../../group-filter-field";
@@ -55,7 +56,7 @@ export default async function Page({
 
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат / Расписание группы</p>
+          <p className="eyebrow"><Term k="office" /> / Расписание группы</p>
           <h1>Ручное расписание</h1>
           <p>Выберите группу и неделю. Изменения доступны студентам.</p>
         </header>

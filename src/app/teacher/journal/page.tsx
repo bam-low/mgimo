@@ -30,7 +30,7 @@ export default async function Page({
         </header>
         {scope.groups.length === 0 ? (
           <p className="journal-empty">
-            Пока нет групп: деканат ещё не назначил вам занятия в расписании.
+            Пока нет групп: в расписании ещё нет ваших занятий.
           </p>
         ) : (
           <JournalView

@@ -84,6 +84,15 @@ model University {
  exams Exam[]
  deadlines Deadline[]
  accessLinks AccessLink[]
+ calendarFeeds CalendarFeed[]
+ // Настройки организации (этап 4): вид организации задаёт набор терминов в интерфейсе.
+ kind String @default("UNIVERSITY")
+ tagline String?
+ brandColor String?
+ logo Bytes?
+ logoType String?
+ disabledModules String[] @default([])
+ settingsVersion Int @default(1)
 }
 model Faculty {
  active Boolean @default(true)
@@ -155,6 +164,7 @@ model UniversityMembership {
  @@unique([id,universityId])
  @@unique([userId,universityId])
  @@index([universityId,role,status,id])
+ calendarFeed CalendarFeed?
 }
 model StudentProfile {
  id String @id @default(cuid())
@@ -235,6 +245,7 @@ model ScheduleEntry {
  slotDay String?
  generation Int @default(1)
  manual Boolean @default(false)
+ onlineUrl String?
  sourceEntryId String?
  groups ScheduleGroup[]
  @@unique([templateId,slotDay,generation])
@@ -377,6 +388,7 @@ model ScheduleTemplate {
  once String
  startTime String
  endTime String
+ onlineUrl String?
  version Int @default(1)
  groups TemplateGroup[]
  lessons ScheduleEntry[]
@@ -764,4 +776,17 @@ model Attendance {
  @@unique([entryId,membershipId])
  @@unique([id,universityId])
  @@index([membershipId,universityId])
+}
+
+// Подписка на расписание в календаре: в базе только SHA-256 секрета из ссылки.
+model CalendarFeed {
+ id String @id
+ universityId String
+ university University @relation(fields:[universityId],references:[id],onDelete:Restrict)
+ membershipId String @unique
+ membership UniversityMembership @relation(fields:[membershipId,universityId],references:[id,universityId],onDelete:Restrict)
+ tokenHash String @unique
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ @@unique([membershipId,universityId])
 }

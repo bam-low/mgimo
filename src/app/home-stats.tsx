@@ -18,7 +18,11 @@ export function HomeStats({
   average,
   marks,
   applications,
+  modules = { deadlines: true, session: true, applications: true },
+  sessionLabel = "Сессия",
 }: {
+  modules?: { deadlines: boolean; session: boolean; applications: boolean };
+  sessionLabel?: string;
   exam: Exam;
   deadlines: DeadlineItem[];
   now: string;
@@ -36,36 +40,40 @@ export function HomeStats({
   const ready = applications.filter((a) => a.status === "COMPLETED").length;
   return (
     <nav className="home-stats" aria-label="Сводка">
-      <Link
-        href="/deadlines"
-        className="stat-tile"
-        data-tone={left?.urgent ? "error" : open.length ? "warn" : undefined}
-      >
-        <span className="stat-label">
-          <Icon name="clock" /> Дедлайны
-        </span>
-        <strong className="stat-value">{open.length}</strong>
-        <span className="stat-note">
-          {nearest ? `${nearest.title} · ${left?.label}` : "активных нет"}
-        </span>
-      </Link>
-      <Link
-        href="/grades/session"
-        className="stat-tile"
-        data-tone={exam ? "info" : undefined}
-      >
-        <span className="stat-label">
-          <Icon name="calendar" /> Сессия
-        </span>
-        <strong className="stat-value">
-          {exam ? countdownLabel(exam.days) : "—"}
-        </strong>
-        <span className="stat-note">
-          {exam
-            ? `${examKindLabel(exam.kind)} · ${exam.title}`
-            : "ближайших экзаменов нет"}
-        </span>
-      </Link>
+      {modules.deadlines && (
+        <Link
+          href="/deadlines"
+          className="stat-tile"
+          data-tone={left?.urgent ? "error" : open.length ? "warn" : undefined}
+        >
+          <span className="stat-label">
+            <Icon name="clock" /> Дедлайны
+          </span>
+          <strong className="stat-value">{open.length}</strong>
+          <span className="stat-note">
+            {nearest ? `${nearest.title} · ${left?.label}` : "активных нет"}
+          </span>
+        </Link>
+      )}
+      {modules.session && (
+        <Link
+          href="/grades/session"
+          className="stat-tile"
+          data-tone={exam ? "info" : undefined}
+        >
+          <span className="stat-label">
+            <Icon name="calendar" /> {sessionLabel}
+          </span>
+          <strong className="stat-value">
+            {exam ? countdownLabel(exam.days) : "—"}
+          </strong>
+          <span className="stat-note">
+            {exam
+              ? `${examKindLabel(exam.kind)} · ${exam.title}`
+              : "ближайших экзаменов нет"}
+          </span>
+        </Link>
+      )}
       <Link href="/grades" className="stat-tile">
         <span className="stat-label">
           <Icon name="book" /> Средний балл
@@ -79,16 +87,18 @@ export function HomeStats({
           {marks ? `оценок: ${marks}` : "оценок пока нет"}
         </span>
       </Link>
-      <Link href="/applications" className="stat-tile">
-        <span className="stat-label">
-          <Icon name="document" /> Заявки
-        </span>
-        <strong className="stat-value">{working}</strong>
-        <span className="stat-note">
-          {working ? "в работе" : "нет в работе"}
-          {ready ? ` · готово: ${ready}` : ""}
-        </span>
-      </Link>
+      {modules.applications && (
+        <Link href="/applications" className="stat-tile">
+          <span className="stat-label">
+            <Icon name="document" /> Заявки
+          </span>
+          <strong className="stat-value">{working}</strong>
+          <span className="stat-note">
+            {working ? "в работе" : "нет в работе"}
+            {ready ? ` · готово: ${ready}` : ""}
+          </span>
+        </Link>
+      )}
     </nav>
   );
 }

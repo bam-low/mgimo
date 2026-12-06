@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PublicShell } from "../../public-shell";
+import { BrandedShell } from "../../branded-shell";
 import { JoinForm } from "../../access-forms";
 import { inspectLink } from "@/server/access";
 import { Denied } from "@/server/errors";
@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
     problem = e.message;
   }
   return (
-    <PublicShell>
+    <BrandedShell>
       <p className="eyebrow">Приглашение</p>
       {info ? (
         <>
@@ -48,6 +48,6 @@ export default async function Page({ params }: { params: Promise<{ token: string
           </Link>
         </>
       )}
-    </PublicShell>
+    </BrandedShell>
   );
 }

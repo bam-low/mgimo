@@ -4,7 +4,7 @@ import { db } from "./db";
 import { auth } from "./auth";
 import { Denied } from "./errors";
 export { Denied, failure } from "./errors";
-export function sameOrigin(request: Request) {
+export function sameOrigin(request: Request, maxBytes = 16384) {
   const origin = request.headers.get("origin");
   if (
     !process.env.BETTER_AUTH_URL ||
@@ -13,7 +13,7 @@ export function sameOrigin(request: Request) {
     throw new Denied();
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     throw new Denied(415);
-  if (Number(request.headers.get("content-length") ?? 0) > 16384)
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes)
     throw new Denied(413);
 }
 // Only enable a header that an isolated ingress OVERWRITES on every request.

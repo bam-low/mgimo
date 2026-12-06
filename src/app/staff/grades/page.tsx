@@ -1,3 +1,4 @@
+import { Term } from "@/app/org-term";
 import { headers } from "next/headers";
 import { StaffGradeTabs } from "../../staff-grade-tabs";
 import Link from "next/link";
@@ -72,7 +73,7 @@ export default async function Page({
         </div>
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат</p>
+          <p className="eyebrow"><Term k="office" /></p>
           <h1>Успеваемость</h1>
         </header>
         <StaffGradeTabs active={history ? "history" : "new"} />
