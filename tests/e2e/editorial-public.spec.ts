@@ -31,10 +31,10 @@ test("Русские публичные экраны сохраняют форм
       page.getByRole("heading", { name: "Вход в Кампус", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByLabel("Демонстрационный логин", { exact: true }),
+      page.getByLabel("Логин", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByLabel("Демонстрационный пароль", { exact: true }),
+      page.getByLabel("Пароль", { exact: true }),
     ).toBeVisible();
     expect(
       await page.evaluate(

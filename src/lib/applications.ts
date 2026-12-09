@@ -11,8 +11,11 @@ export const applicationStatuses = [
 ] as const;
 export const kindLabel = {
   GENERAL_REQUEST: "Обращение в деканат",
-  STUDY_CERTIFICATE: "Демонстрационная справка об обучении",
+  STUDY_CERTIFICATE: "Справка об обучении",
 };
+// Справки называются по типу: старые записи хранили в теме прежнее название.
+export const applicationTitle = (app: { kind: string; subject: string }) =>
+  app.kind === "STUDY_CERTIFICATE" ? kindLabel.STUDY_CERTIFICATE : app.subject;
 export const statusLabel = {
   SUBMITTED: "Отправлена",
   IN_PROGRESS: "В работе",
@@ -88,5 +91,5 @@ export function allowedAction(status: string, action: string) {
       : ["COMMENT", "COMPLETE"].includes(action) && status === "IN_PROGRESS";
 }
 export function documentName(id: string, revision: number, mime: string) {
-  return `demo-certificate-${z.uuid().parse(id)}-v${revision}.${mime === "application/pdf" ? "pdf" : mime === "image/png" ? "png" : "jpg"}`;
+  return `certificate-${z.uuid().parse(id)}-v${revision}.${mime === "application/pdf" ? "pdf" : mime === "image/png" ? "png" : "jpg"}`;
 }

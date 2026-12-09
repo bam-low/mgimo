@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { LessonTitleField } from "./lesson-title-field";
 import { ScheduleField } from "./schedule-field";
 import { Icon } from "./ui-icon";
+import { OnlineLinkForm } from "./online-link-form";
 import { useRouter } from "next/navigation";
 import {
   dayKey,
@@ -15,6 +16,7 @@ import {
 export function LessonEditor({
   lessons,
   groupId,
+  programId,
   timezone,
   day,
   from = monday(day),
@@ -22,6 +24,7 @@ export function LessonEditor({
 }: {
   lessons: Lesson[];
   groupId: string;
+  programId?: string;
   timezone: string;
   day: string;
   from?: string;
@@ -311,17 +314,27 @@ export function LessonEditor({
         </div>
         <h2>{lesson ? "Редактировать занятие" : "Новое занятие"}</h2>
         <p className="footnote">
-          Только вымышленные данные. Время: {timezone}.
+          Время: {timezone}.
         </p>
+        {lesson && lesson.status !== "CANCELLED" && <OnlineLinkForm lesson={lesson} />}
         {lesson?.semesterId ? (
-          <p className="notice">
-            Занятие семестра.{" "}
+          <div className="notice semester-lesson-note">
+            <p>
+              Пара из расписания семестра. Перенос, отмена, другая аудитория
+              или преподаватель — в конструкторе: эта пара откроется сразу.
+            </p>
             <Link
-              href={`/staff/schedule/builder?semesterId=${lesson.semesterId}`}
+              className="card-action"
+              href={`/staff/schedule/builder?${new URLSearchParams({
+                semesterId: lesson.semesterId,
+                ...(programId ? { programId, groupId } : {}),
+                day: dayKey(new Date(lesson.startsAt), timezone),
+                entry: lesson.id,
+              })}`}
             >
-              Открыть в конструкторе
+              Перенести или отменить эту пару
             </Link>
-          </p>
+          </div>
         ) : (
           <>
             <form
@@ -390,7 +403,7 @@ export function LessonEditor({
                   />
                 </div>
                 <label>
-                  Вымышленный преподаватель (необязательно)
+                  Преподаватель (необязательно)
                   <input
                     name="teacher"
                     maxLength={120}

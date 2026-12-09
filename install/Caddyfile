@@ -1,0 +1,13 @@
+# HTTPS-сертификат Let's Encrypt выпускается и продлевается автоматически.
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 4MB
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:3000 {
+		# Перезаписываем, а не дополняем: клиент не может подставить чужой адрес.
+		header_up X-Campus-Client-IP {remote_host}
+		header_up -X-Forwarded-For
+	}
+}

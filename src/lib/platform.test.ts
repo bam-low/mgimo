@@ -7,9 +7,8 @@ describe("публичная идентификация платформы", () 
     expect(platformMetadata.title).toBe(platform.name);
   });
 
-  it("сохраняет предупреждение о вымышленных данных в метаданных", () => {
-    expect(platform.disclaimer).toBe("Только вымышленные данные");
-    expect(platformMetadata.description).toContain(platform.disclaimer);
-    expect(platformMetadata.description).toContain(platform.description);
+  it("описывает сервис в метаданных без пометок о демо-режиме", () => {
+    expect(platformMetadata.description).toBe(platform.description);
+    expect(platformMetadata.description).not.toMatch(/вымышлен|конкурс|демонстрац/i);
   });
 });

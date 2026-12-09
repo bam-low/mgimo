@@ -75,7 +75,11 @@ upload = common.replace(' location / {', r' location ~ "^/api/staff/applications
 schedule_import = common.replace(' location / {', ' location = /api/staff/schedule/import {' + '\n  client_max_body_size 640k;', 1)
 # Portfolio: a student uploads one PDF (up to 3 MiB) together with the form fields.
 portfolio = common.replace(' location / {', ' location = /api/portfolio {' + '\n  client_max_body_size 3136k;', 1)
-text = text[:start] + upload + '\n' + schedule_import + '\n' + portfolio + '\n' + text[start:]
+# Student list import sends a CSV (up to 100 KB) inside JSON; the app caps the body at 120 KB.
+access_import = common.replace(' location / {', ' location = /api/staff/access {' + '\n  client_max_body_size 128k;', 1)
+# Organization settings carry an optional logo (up to 200 KB, base64) inside JSON; the app caps the body at 300 KB.
+org_settings = common.replace(' location / {', ' location = /api/staff/settings {' + '\n  client_max_body_size 320k;', 1)
+text = text[:start] + upload + '\n' + schedule_import + '\n' + portfolio + '\n' + access_import + '\n' + org_settings + '\n' + text[start:]
 if a.public:
     # Owner-approved public demo: drop only the Basic Auth gate, keep every other limit.
     text = text.replace('  auth_basic "Campus private acceptance";\n', '').replace('  auth_basic_user_file /etc/campus/htpasswd;\n', '')

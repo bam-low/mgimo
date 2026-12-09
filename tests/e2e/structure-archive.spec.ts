@@ -27,7 +27,7 @@ test("STAFF moves faculty, program and group between the active tree and archive
   ]) {
     const form = page.getByRole("form", { name: label, exact: true });
     if (parent) await form.locator("select").selectOption({ label: parent });
-    await form.getByLabel("Вымышленное название").fill(name);
+    await form.getByLabel("Название", { exact: true }).fill(name);
     await form.getByRole("button", { name: "Создать", exact: true }).click();
     await expect(heading(name)).toBeVisible();
   }

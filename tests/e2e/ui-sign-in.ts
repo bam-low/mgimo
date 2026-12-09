@@ -25,10 +25,10 @@ export async function signInWithSession(
   try {
     await page.goto("/login");
     await page
-      .getByLabel("Демонстрационный логин", { exact: true })
+      .getByLabel("Логин", { exact: true })
       .fill(email);
     await page
-      .getByLabel("Демонстрационный пароль", { exact: true })
+      .getByLabel("Пароль", { exact: true })
       .fill(password);
     [result] = await Promise.all([
       page.waitForResponse(

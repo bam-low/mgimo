@@ -273,6 +273,32 @@ export async function notificationDetail(a: Actor, id: string) {
     };
   });
 }
+// «Прочитать все»: только свои непрочитанные, по одной записи аудита на уведомление,
+// как при одиночном прочтении. Повторный вызов ничего не меняет.
+export async function readAllNotifications(a: Actor, raw: unknown) {
+  z.object({}).strict().parse(raw);
+  return db.$transaction(async (tx) => {
+    const scope = await recipient(tx, a, true);
+    const rows = await tx.$queryRaw<
+      { id: string }[]
+    >`SELECT "id" FROM "Notification" WHERE "universityId"=${scope.where.universityId} AND "recipientMembershipId"=${scope.where.recipientMembershipId} AND "readAt" IS NULL ORDER BY "id" FOR UPDATE`;
+    if (!rows.length) return { read: 0 };
+    const ids = rows.map((r) => r.id);
+    await tx.notification.updateMany({
+      where: { id: { in: ids }, readAt: null },
+      data: { readAt: new Date() },
+    });
+    await tx.auditLog.createMany({
+      data: ids.map((targetId) => ({
+        actorId: a.user.id,
+        universityId: scope.where.universityId,
+        targetId,
+        action: "NOTIFICATION_READ",
+      })),
+    });
+    return { read: ids.length };
+  });
+}
 export async function readNotification(a: Actor, id: string, raw: unknown) {
   cursorId.parse(id);
   z.object({}).strict().parse(raw);

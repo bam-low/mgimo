@@ -1,3 +1,4 @@
+import { requireModule } from "./organization";
 import {
   actor,
   staff,
@@ -34,6 +35,7 @@ export async function applicationHTTP(
     if (mode === "upload") uploadOrigin(request);
     else if (["create", "action"].includes(mode)) sameOrigin(request);
     const a = await actor(request.headers);
+    requireModule(a, "applications");
     if (staffOnly) staff(a);
     const q = Object.fromEntries(new URL(request.url).searchParams);
     if (mode === "list")

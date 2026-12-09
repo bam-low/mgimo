@@ -5,29 +5,35 @@ import { studentAnnouncements } from "@/server/announcements";
 import { nextExam } from "@/server/session";
 import { studentDeadlines } from "@/server/deadlines";
 import { HomeAnnouncements } from "../home-announcements";
-import { HomeUpcoming } from "../home-upcoming";
+import { HomeStats } from "../home-stats";
 import { Workspace } from "../workspace";
 import { headers } from "next/headers";
 import { actor, studentAccess } from "@/server/security";
 import { protectedPage } from "@/server/page";
+import { orgView } from "@/server/organization";
 import { AppNav } from "../app-nav";
 import { ScheduleView } from "../schedule-view";
 import { RefreshContext } from "../forms";
 export const dynamic = "force-dynamic";
 export default async function Page() {
-  const { name, grades, applications, study, notices, exam, deadlines } =
+  const { org, name, grades, applications, study, notices, exam, deadlines } =
     await protectedPage(async () => {
       const a = await actor(await headers());
       const enrollment = studentAccess(a);
+      const org = orgView(a.membership.university);
+      const on = org.modules;
       const [grades, applications, notices, exam, deadlines] =
         await Promise.all([
           readGrades(a),
-          listApplications(a),
-          studentAnnouncements(a, { take: 2, unreadOnly: true }),
-          nextExam(a),
-          studentDeadlines(a),
+          on.applications ? listApplications(a) : null,
+          on.announcements
+            ? studentAnnouncements(a, { take: 2, unreadOnly: true })
+            : null,
+          on.session ? nextExam(a) : null,
+          on.deadlines ? studentDeadlines(a) : null,
         ]);
       return {
+        org,
         name: a.user.name,
         grades,
         applications,
@@ -53,21 +59,32 @@ export default async function Page() {
             study={study}
             notice={
               <>
-                <HomeUpcoming
+                <HomeStats
+                  modules={org.modules}
+                  sessionLabel={org.terms.session}
                   exam={exam}
-                  deadlines={deadlines.active}
-                  now={deadlines.serverNow}
-                  today={deadlines.today}
+                  deadlines={deadlines?.active ?? []}
+                  now={deadlines?.serverNow ?? new Date().toISOString()}
+                  today={deadlines?.today ?? ""}
+                  average={grades.summary.average}
+                  marks={grades.summary.count}
+                  applications={applications?.rows ?? []}
                 />
-                <HomeAnnouncements
-                  items={notices.items}
-                  total={notices.total}
-                  timezone={notices.timezone}
-                />
+                {notices && (
+                  <HomeAnnouncements
+                    items={notices.items}
+                    total={notices.total}
+                    timezone={notices.timezone}
+                  />
+                )}
               </>
             }
             overview={
-              <HomeOverview grades={grades} applications={applications} />
+              <HomeOverview
+                grades={grades}
+                applications={applications ?? ({ rows: [] } as never)}
+                showApplications={org.modules.applications}
+              />
             }
           />
         </div>

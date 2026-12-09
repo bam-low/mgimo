@@ -48,7 +48,7 @@ export default async function Page({
         </p>
       </details>
       <p>
-        <Link href="/staff/schedule/manual">Демо · ручное расписание →</Link>
+        <Link href="/staff/schedule/manual">Ручное расписание →</Link>
       </p>
     </BuilderShell>
   );

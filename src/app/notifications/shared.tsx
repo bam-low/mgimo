@@ -1,4 +1,3 @@
-import { NotificationRefresh } from "../notification-controls";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { actor } from "@/server/security";
@@ -21,10 +20,7 @@ export function NotificationShell({
       <Workspace>
         <RefreshContext />
         <header className="editorial-heading notifications-heading">
-          <p className="eyebrow">Деканат / Личные события</p>
           <h1>Уведомления</h1>
-          <p>Решения деканата, переносы и отмены, сессия и дедлайны.</p>
-          <NotificationRefresh />
         </header>
         {children}
       </Workspace>

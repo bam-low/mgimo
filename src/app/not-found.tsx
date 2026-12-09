@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { PublicShell } from "./public-shell";
+import { BrandedShell } from "./branded-shell";
 export default function NotFound() {
   return (
-    <PublicShell>
+    <BrandedShell>
       <p className="error-code" aria-hidden="true">
         404
       </p>
@@ -16,6 +16,6 @@ export default function NotFound() {
       <Link className="public-switch" href="/login">
         Войти в личный кабинет
       </Link>
-    </PublicShell>
+    </BrandedShell>
   );
 }

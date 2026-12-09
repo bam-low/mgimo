@@ -207,7 +207,7 @@ export async function createApplication(a: ApplicationActor, raw: unknown) {
         subject:
           d.kind === "GENERAL_REQUEST"
             ? d.subject
-            : "Демонстрационная справка об обучении",
+            : "Справка об обучении",
         description: d.description || null,
         purpose: d.kind === "STUDY_CERTIFICATE" ? d.purpose : null,
       },
@@ -253,7 +253,7 @@ export async function actOnApplication(
           })
         : null;
       if (!doc || !doc.content.length || doc.content.length !== doc.byteSize)
-        error("Сначала загрузите и сохраните демонстрационную справку.");
+        error("Сначала загрузите и сохраните справку.");
     }
     const status =
       d.action === "TAKE"

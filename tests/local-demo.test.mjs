@@ -52,7 +52,9 @@ test("local demo init creates private independent credentials, refuses overwrite
     await rm(cwd, { recursive: true, force: true });
   }
 });
-test("reset refuses remote or disguised database URLs and unrecognised containers before database commands", async () => {
+// Заглушка `docker` — скрипт с shebang без расширения: Windows её не запустит и вызовет
+// настоящий Docker, а `reset` очистит локальную демо-базу. Поэтому на Windows тест пропускается.
+test("reset refuses remote or disguised database URLs and unrecognised containers before database commands", { skip: process.platform === "win32" && "заглушка docker работает только в Linux и macOS" }, async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), "campus-demo-reset-"));
   try {
     const run = (...args) =>

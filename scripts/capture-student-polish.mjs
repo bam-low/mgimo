@@ -120,10 +120,10 @@ for (const width of [360, 390, 768, 1280]) {
   }
 }
 await page
-  .getByLabel("Демонстрационный логин", { exact: true })
+  .getByLabel("Логин", { exact: true })
   .fill("student1@example.test");
 await page
-  .getByLabel("Демонстрационный пароль", { exact: true })
+  .getByLabel("Пароль", { exact: true })
   .fill(process.env.DEMO_STUDENT1_PASSWORD);
 const [login] = await Promise.all([
   page.waitForResponse(

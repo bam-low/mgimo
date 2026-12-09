@@ -3,6 +3,7 @@ import { test, expect, type Locator } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { signInWithSession } from "./ui-sign-in";
 import { findPagedCard } from "./paging";
+import { demoGroup, demoStudent, demoStudentListed } from "./demo-names";
 
 test("Расписание → успеваемость: общий Subject, обязательная группа, перевод и сохранённая история", async ({
   page,
@@ -94,7 +95,7 @@ test("Расписание → успеваемость: общий Subject, о�
     .getByRole("combobox", { name: "Дисциплина", exact: true })
     .selectOption(subjectId);
   await assignmentForm
-    .getByRole("checkbox", { name: "Демо-группа 1", exact: true })
+    .getByRole("checkbox", { name: demoGroup(1), exact: true })
     .check();
   await assignmentForm
     .getByRole("combobox", { name: "Преподаватель лекции", exact: true })
@@ -151,16 +152,16 @@ test("Расписание → успеваемость: общий Subject, о�
   const otherMembership = await page
     .getByLabel("Студент", { exact: true })
     .locator("option")
-    .filter({ hasText: "Студент 2" })
+    .filter({ hasText: demoStudentListed(2) })
     .getAttribute("value");
   await pickGroup("group-1");
   const students = page.getByLabel("Студент", { exact: true });
   await expect(
-    students.locator("option").filter({ hasText: "Студент 2" }),
+    students.locator("option").filter({ hasText: demoStudentListed(2) }),
   ).toHaveCount(0);
   const membershipId = (await students
     .locator("option")
-    .filter({ hasText: "Студент 1" })
+    .filter({ hasText: demoStudentListed(1) })
     .getAttribute("value"))!;
   await capture("03-group-a-roster");
   async function openStudent(id: string) {
@@ -292,7 +293,7 @@ test("Расписание → успеваемость: общий Subject, о�
       staff,
       staff
         .getByTestId("student-membership")
-        .filter({ hasText: "Демо Студент 1" }),
+        .filter({ hasText: demoStudent(1) }),
       "Страницы студентов",
       "Следующие студенты",
     );
@@ -309,7 +310,7 @@ test("Расписание → успеваемость: общий Subject, о�
     expect((await response).status()).toBe(200);
     await expect(
       card.getByText(
-        `Группа: Демо-группа ${groupId === "group-1" ? "1" : "2"}`,
+        `Группа: ${demoGroup(groupId === "group-1" ? 1 : 2)}`,
         { exact: true },
       ),
     ).toBeVisible();

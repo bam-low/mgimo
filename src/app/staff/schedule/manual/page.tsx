@@ -1,3 +1,4 @@
+import { Term } from "@/app/org-term";
 import { ScheduleManagement } from "../../../schedule-management";
 import { ScheduleField } from "../../../schedule-field";
 import { GroupFilterField } from "../../../group-filter-field";
@@ -32,6 +33,7 @@ export default async function Page({
     f.programs.flatMap((p) =>
       p.groups.map((g) => ({
         ...g,
+        programId: p.id,
         groupName: g.name,
         name: `${f.name} / ${p.name} / ${g.name}`,
         available: f.active && p.active && g.active,
@@ -54,8 +56,8 @@ export default async function Page({
 
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат / Расписание группы</p>
-          <h1>Демо · ручное расписание</h1>
+          <p className="eyebrow"><Term k="office" /> / Расписание группы</p>
+          <h1>Ручное расписание</h1>
           <p>Выберите группу и неделю. Изменения доступны студентам.</p>
         </header>
         <ScheduleManagement />
@@ -113,6 +115,7 @@ export default async function Page({
               key={groupId + data.from}
               lessons={data.lessons}
               groupId={groupId!}
+              programId={groups.find((g) => g.id === groupId)?.programId}
               timezone={data.timezone}
               day={query.day ?? dayKey(new Date(), data.timezone)}
             />

@@ -1,3 +1,4 @@
+import { Term } from "@/app/org-term";
 import { ScheduleManagement } from "../../schedule-management";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -34,9 +35,8 @@ export function BuilderShell({
         </div>
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат / Семестровое расписание</p>
+          <p className="eyebrow"><Term k="office" /> / Семестровое расписание</p>
           <h1>{title}</h1>
-          <p>Учебный календарь и занятия · Только вымышленные данные</p>
         </header>
         {!unified && <ScheduleManagement />}
 

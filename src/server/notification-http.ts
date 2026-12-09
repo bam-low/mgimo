@@ -12,18 +12,19 @@ import {
   notificationCount,
   notificationDetail,
   readNotification,
+  readAllNotifications,
 } from "./notifications";
 export async function notificationHTTP(
   request: Request,
-  mode: "list" | "count" | "detail" | "read",
+  mode: "list" | "count" | "detail" | "read" | "readAll",
   id?: string,
 ) {
   try {
-    if (mode === "read") sameOrigin(request);
+    const write = mode === "read" || mode === "readAll";
+    if (write) sameOrigin(request);
     const a = await actor(request.headers);
     if (a.membership.role !== "STUDENT") throw new Denied();
-    const write = mode === "read",
-      source = requestSource(request);
+    const source = requestSource(request);
     await limited(
       `notification-${write ? "write" : "read"}-source:${source}`,
       write ? 120 : 240,
@@ -43,7 +44,9 @@ export async function notificationHTTP(
           ? await notificationCount(a)
           : mode === "detail"
             ? await notificationDetail(a, id!)
-            : await readNotification(a, id!, await readJSON(request));
+            : mode === "readAll"
+              ? await readAllNotifications(a, await readJSON(request))
+              : await readNotification(a, id!, await readJSON(request));
     return Response.json(data, {
       headers: { "Cache-Control": "private, no-store" },
     });

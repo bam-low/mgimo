@@ -1,3 +1,5 @@
+import { Term } from "@/app/org-term";
+import { requireModule } from "@/server/organization";
 import { headers } from "next/headers";
 import { actor, staff } from "@/server/security";
 import { protectedPage } from "@/server/page";
@@ -14,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const { exams, catalog, groups } = await protectedPage(async () => {
     const a = await actor(await headers());
+    requireModule(a, "session");
     staff(a);
     const [exams, catalog, tree] = await Promise.all([
       staffExams(a),
@@ -42,7 +45,7 @@ export default async function Page() {
       <Workspace>
         <RefreshContext />
         <header className="editorial-heading">
-          <p className="eyebrow">Деканат</p>
+          <p className="eyebrow"><Term k="office" /></p>
           <h1>Успеваемость</h1>
           <p>Экзамены, зачёты и консультации. Пересечения проверяются сразу.</p>
         </header>

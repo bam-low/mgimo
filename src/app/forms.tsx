@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+import { clearOfflineCache } from "./pwa-register";
 import { useRouter } from "next/navigation";
 type Group = { id: string; name: string };
 type Program = Group & { groups: Group[] };
@@ -98,17 +99,14 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     return (
       <section className="space-y-5" aria-labelledby="credentials-title">
         <h2 id="credentials-title" ref={credentialHeading} tabIndex={-1}>
-          Демонстрационный аккаунт создан
+          Аккаунт создан
         </h2>
         <p>
-          Это вымышленная личность. Сохраните реквизиты приватно перед переходом
-          ко входу: после ухода или обновления страницы пароль повторно не
-          выдаётся. Можно переключиться в заметки или менеджер паролей и
-          вернуться: реквизиты останутся только в памяти этой открытой страницы,
-          а показ пароля выключится.
+          Сохраните логин и пароль перед переходом ко входу: после ухода или
+          обновления страницы пароль повторно не показывается.
         </p>
         <label>
-          Вымышленный персонаж
+          Имя в Кампусе
           <input
             readOnly
             value={credentials.firstName + " " + credentials.lastName}
@@ -116,7 +114,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           />
         </label>
         <label>
-          Демонстрационный логин
+          Логин
           <input
             data-testid="demo-email"
             readOnly
@@ -125,7 +123,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           />
         </label>
         <label>
-          Демонстрационный пароль
+          Пароль
           <input
             data-testid="demo-password"
             readOnly
@@ -223,18 +221,18 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       {!register && (
         <>
           <label>
-            Демонстрационный логин
+            Логин
             <input
               name="email"
               type="email"
               required
               maxLength={254}
               autoComplete="off"
-              placeholder="выданный адрес @example.test"
+              placeholder="name@example.com"
             />
           </label>
           <label>
-            Демонстрационный пароль
+            Пароль
             <input
               name="password"
               type="password"
@@ -331,7 +329,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
         {busy
           ? "Подождите…"
           : register
-            ? "Создать демонстрационный аккаунт"
+            ? "Создать аккаунт"
             : "Войти"}
       </button>
       {register && !ticket && !busy && (
@@ -339,9 +337,9 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           Новая попытка
         </button>
       )}
-      {register && loading && <p>Загрузка демонстрационной структуры…</p>}
+      {register && loading && <p>Загрузка учебной структуры…</p>}
       {register && !loading && !universities.length && (
-        <p>Демонстрационная структура пока недоступна. Попробуйте позже.</p>
+        <p>Учебная структура пока недоступна. Попробуйте позже.</p>
       )}
       {register && (
         <p className="form-footnote">
@@ -437,7 +435,10 @@ export function Logout() {
               headers: { "Content-Type": "application/json" },
               body: "{}",
             });
-            if (r.ok) window.location.replace("/login");
+            if (r.ok) {
+              await clearOfflineCache();
+              window.location.replace("/login");
+            }
             else E("Выход не выполнен. Повторите попытку.");
           } catch {
             E("Выход не выполнен. Проверьте соединение и повторите попытку.");

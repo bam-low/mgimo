@@ -4,7 +4,7 @@ import { db } from "./db";
 import { auth } from "./auth";
 import { Denied } from "./errors";
 export { Denied, failure } from "./errors";
-export function sameOrigin(request: Request) {
+export function sameOrigin(request: Request, maxBytes = 16384) {
   const origin = request.headers.get("origin");
   if (
     !process.env.BETTER_AUTH_URL ||
@@ -13,7 +13,7 @@ export function sameOrigin(request: Request) {
     throw new Denied();
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     throw new Denied(415);
-  if (Number(request.headers.get("content-length") ?? 0) > 16384)
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes)
     throw new Denied(413);
 }
 // Only enable a header that an isolated ingress OVERWRITES on every request.
@@ -87,6 +87,7 @@ export async function actor(headers: Headers) {
         include: {
           university: true,
           profile: true,
+          teacher: true,
           enrollments: {
             where: { endedAt: null, revokedAt: null },
             include: {
@@ -110,6 +111,16 @@ export async function actor(headers: Headers) {
 export function staff(a: Awaited<ReturnType<typeof actor>>) {
   if (a.membership.role !== "STAFF" || a.membership.status !== "APPROVED")
     throw new Denied();
+}
+/** Преподаватель с принятым приглашением и записью в справочнике преподавателей. */
+export function teacherAccess(a: Awaited<ReturnType<typeof actor>>) {
+  if (
+    a.membership.role !== "TEACHER" ||
+    a.membership.status !== "APPROVED" ||
+    !a.membership.teacher?.active
+  )
+    throw new Denied();
+  return a.membership.teacher;
 }
 export function studentAccess(a: Awaited<ReturnType<typeof actor>>) {
   if (

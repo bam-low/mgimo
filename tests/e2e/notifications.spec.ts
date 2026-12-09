@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { randomUUID, createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { signInWithSession } from "./ui-sign-in";
+import { demoStudent } from "./demo-names";
 
 test("Личные уведомления: справка, прочтение, конкуренция, отзыв и восстановление доступа", async ({
   page,
@@ -30,7 +31,7 @@ test("Личные уведомления: справка, прочтение, �
         .getByTestId(testId)
         .filter({
           has: page.getByRole("heading", {
-            name: "Демо Студент 1",
+            name: demoStudent(1),
             exact: true,
           }),
         });

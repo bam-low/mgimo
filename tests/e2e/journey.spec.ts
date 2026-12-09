@@ -34,12 +34,12 @@ for (const width of [360, 1280])
       ),
     ).toBe(true);
     await page
-      .getByRole("button", { name: "Создать демонстрационный аккаунт" })
+      .getByRole("button", { name: "Создать аккаунт" })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Демонстрационный аккаунт создан" }),
+      page.getByRole("heading", { name: "Аккаунт создан" }),
     ).toBeVisible();
-    const name = await page.getByLabel("Вымышленный персонаж").inputValue();
+    const name = await page.getByLabel("Имя в Кампусе").inputValue();
     const email = await page.getByTestId("demo-email").inputValue();
     const password = await page.getByTestId("demo-password").inputValue();
     expect(email.endsWith("@example.test")).toBe(true);
@@ -66,9 +66,9 @@ for (const width of [360, 1280])
     async function login(user: string, pass: string) {
       await page.goto("/login");
       await page
-        .getByLabel("Демонстрационный логин", { exact: true })
+        .getByLabel("Логин", { exact: true })
         .fill(user);
-      const passwordInput = page.getByLabel("Демонстрационный пароль", {
+      const passwordInput = page.getByLabel("Пароль", {
         exact: true,
       });
       await expect(passwordInput).toBeVisible();
@@ -157,7 +157,7 @@ test("registration empty/error states stay usable without collecting identities"
   await page.route("**/api/structure", (route) => route.fulfill({ json: [] }));
   await page.goto("/register");
   await expect(
-    page.getByRole("button", { name: "Создать демонстрационный аккаунт" }),
+    page.getByRole("button", { name: "Создать аккаунт" }),
   ).toBeDisabled();
   await expect(
     page.locator('input[name="email"],input[name="password"]'),
@@ -181,7 +181,7 @@ for (const width of [360, 1280])
       .selectOption("program-1");
     await page.getByLabel("Группа", { exact: true }).selectOption("group-1");
     await page
-      .getByRole("button", { name: "Создать демонстрационный аккаунт" })
+      .getByRole("button", { name: "Создать аккаунт" })
       .click();
     await expect(page.getByTestId("demo-password")).toBeVisible();
     const password = await page.getByTestId("demo-password").inputValue();
@@ -294,7 +294,7 @@ for (const event of ["pagehide", "hidden"] as const)
       .selectOption("program-1");
     await page.getByLabel("Группа", { exact: true }).selectOption("group-1");
     await page
-      .getByRole("button", { name: "Создать демонстрационный аккаунт" })
+      .getByRole("button", { name: "Создать аккаунт" })
       .click();
     await expect
       .poll(() =>
@@ -367,7 +367,7 @@ test("account quota errors are accessible and never display credentials", async 
     .selectOption("program-1");
   await page.getByLabel("Группа", { exact: true }).selectOption("group-1");
   await page
-    .getByRole("button", { name: "Создать демонстрационный аккаунт" })
+    .getByRole("button", { name: "Создать аккаунт" })
     .click();
   await expect(page.getByRole("status")).toContainText(
     "Лимит попыток достигнут",

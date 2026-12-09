@@ -85,10 +85,10 @@ afterAll(async () => {
     process.env.DEMO_STUDENT1_PASSWORD!,
     process.env.DEMO_STUDENT2_PASSWORD!,
   ]);
-  // И имена: seed и другие тесты ждут исходные «Демо Студент Один/Два».
-  for (const [n, name] of [
-    [1, "Демо Студент Один"],
-    [2, "Демо Студент Два"],
+  // И имена: seed и другие тесты ждут исходные «Анна Смирнова» и «Илья Козлов».
+  for (const [n, name, first, last] of [
+    [1, "Анна Смирнова", "Анна", "Смирнова"],
+    [2, "Илья Козлов", "Илья", "Козлов"],
   ] as const) {
     const email = `student${n}@example.test`;
     await client.query(`UPDATE "User" SET name = $1 WHERE email = $2`, [
@@ -96,9 +96,9 @@ afterAll(async () => {
       email,
     ]);
     await client.query(
-      `UPDATE "StudentProfile" SET "firstName" = 'Демо', "lastName" = $1
-       WHERE "membershipId" IN (SELECT m.id FROM "UniversityMembership" m JOIN "User" u ON u.id = m."userId" WHERE u.email = $2)`,
-      [`Студент ${n}`, email],
+      `UPDATE "StudentProfile" SET "firstName" = $1, "lastName" = $2
+       WHERE "membershipId" IN (SELECT m.id FROM "UniversityMembership" m JOIN "User" u ON u.id = m."userId" WHERE u.email = $3)`,
+      [first, last, email],
     );
   }
   await client.end();

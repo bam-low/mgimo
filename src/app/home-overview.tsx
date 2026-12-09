@@ -1,8 +1,9 @@
+import { Term } from "@/app/org-term";
 import Link from "next/link";
 import type { readGrades } from "@/server/grades";
 import type { listApplications } from "@/server/applications";
 import { resultLabel } from "@/lib/grade-display";
-import { statusLabel } from "@/lib/applications";
+import { applicationTitle, statusLabel } from "@/lib/applications";
 import { displayDate } from "./schedule-input-values";
 import { Icon } from "./ui-icon";
 
@@ -10,7 +11,9 @@ import { Icon } from "./ui-icon";
 export function HomeOverview({
   grades,
   applications,
+  showApplications = true,
 }: {
+  showApplications?: boolean;
   grades: Awaited<ReturnType<typeof readGrades>>;
   applications: Awaited<ReturnType<typeof listApplications>>;
 }) {
@@ -48,62 +51,56 @@ export function HomeOverview({
           Все результаты <Icon name="chevron" />
         </Link>
       </section>
-      <section
-        className="paper-card overview-applications"
-        aria-label="Последние заявки"
-      >
-        <header className="overview-heading">
-          <h2>
-            <Icon name="document" /> Мои заявки
-          </h2>
-        </header>
-        {applications.rows.length ? (
-          <div className="overview-recent-apps">
-            {applications.rows.slice(0, 2).map((app) => (
-              <Link key={app.id} href={`/applications/${app.id}`}>
-                <span className="badge" data-status={app.status}>
-                  {statusLabel[app.status as keyof typeof statusLabel]}
-                </span>
-                <strong>{app.subject}</strong>
-                {app.currentDocument && <small>Документ сохранён</small>}
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="overview-empty">
-            Пока нет обращений. Деканат рядом, когда понадобится.
-          </p>
-        )}
-        <Link className="overview-footer" href="/applications">
-          Открыть заявки <Icon name="chevron" />
-        </Link>
-      </section>
-      <section
-        className="paper-card quick-links home-quick-links"
-        aria-label="Быстрые действия"
-      >
-        <p className="eyebrow">Быстрые действия</p>
-        <Link href="/applications#new-application">
-          <span className="link-icon">
-            <Icon name="document" />
-          </span>
-          <span>
-            <strong>Заказать справку или подать заявку</strong>
-            <small>Напрямую в ваш деканат</small>
-          </span>
-          <Icon name="chevron" />
-        </Link>
-      </section>
-      <section className="home-note">
-        <Icon name="building" />
-        <div>
-          <h2>Ваш деканат — рядом</h2>
-          <p>
-            Ответы на обращения и готовые демонстрационные справки сохраняются в
-            разделе «Заявки».
-          </p>
-        </div>
-      </section>
+      {showApplications && (
+        <>
+          <section
+            className="paper-card overview-applications"
+            aria-label="Последние заявки"
+          >
+            <header className="overview-heading">
+              <h2>
+                <Icon name="document" /> Мои заявки
+              </h2>
+            </header>
+            {applications.rows.length ? (
+              <div className="overview-recent-apps">
+                {applications.rows.slice(0, 2).map((app) => (
+                  <Link key={app.id} href={`/applications/${app.id}`}>
+                    <span className="badge" data-status={app.status}>
+                      {statusLabel[app.status as keyof typeof statusLabel]}
+                    </span>
+                    <strong>{applicationTitle(app)}</strong>
+                    {app.currentDocument && <small>Документ сохранён</small>}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="overview-empty">
+                Пока нет обращений. Деканат рядом, когда понадобится.
+              </p>
+            )}
+            <Link className="overview-footer" href="/applications">
+              Открыть заявки <Icon name="chevron" />
+            </Link>
+          </section>
+          <section
+            className="paper-card quick-links home-quick-links"
+            aria-label="Быстрые действия"
+          >
+            <p className="eyebrow">Быстрые действия</p>
+            <Link href="/applications#new-application">
+              <span className="link-icon">
+                <Icon name="document" />
+              </span>
+              <span>
+                <strong>Заказать справку или подать заявку</strong>
+                <small>Напрямую в <Term k="officeAcc" /></small>
+              </span>
+              <Icon name="chevron" />
+            </Link>
+          </section>
+        </>
+      )}
     </div>
   );
 }

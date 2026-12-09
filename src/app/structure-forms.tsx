@@ -1,5 +1,8 @@
 "use client";
-import { useState, useRef } from "react";
+import { createContext, useContext, useState, useRef } from "react";
+import { termsFor } from "@/lib/terms";
+
+const TermsContext = createContext(termsFor("UNIVERSITY"));
 import { useRouter } from "next/navigation";
 export type Tree = {
   id: string;
@@ -38,6 +41,7 @@ function StructureForm({
   parents?: { id: string; name: string }[];
   parentActive?: boolean;
 }) {
+  const t = useContext(TermsContext);
   const operation = useRef<string | undefined>(undefined);
   const [busy, B] = useState(false),
     [error, E] = useState(""),
@@ -47,7 +51,7 @@ function StructureForm({
       aria-label={
         record
           ? `Изменить ${record.name}`
-          : `Добавить ${kind === "faculty" ? "факультет" : kind === "program" ? "направление" : "группу"}`
+          : `Добавить ${kind === "faculty" ? t.faculty.toLowerCase() : kind === "program" ? t.program.toLowerCase() : "группу"}`
       }
       onSubmit={async (e) => {
         e.preventDefault();
@@ -132,9 +136,9 @@ function StructureForm({
     >
       {!record && kind !== "faculty" && (
         <label>
-          {kind === "program" ? "Факультет" : "Направление"}
+          {kind === "program" ? t.faculty : t.program}
           <select
-            aria-label={kind === "program" ? "Факультет" : "Направление"}
+            aria-label={kind === "program" ? t.faculty : t.program}
             name="parentId"
             required
           >
@@ -148,7 +152,7 @@ function StructureForm({
         </label>
       )}
       <label>
-        Вымышленное название
+        Название
         <input
           name="name"
           defaultValue={record?.name}
@@ -212,6 +216,7 @@ function StructureTree({
   tree: Tree;
   archive?: boolean;
 }) {
+  const t = useContext(TermsContext);
   return tree.map((f) => (
     <section className="structure-branch" key={f.id}>
       <h2>
@@ -219,7 +224,7 @@ function StructureTree({
       </h2>
       {(!archive || !f.active) && (
         <details>
-          <summary>Редактировать факультет</summary>
+          <summary>Редактировать {t.faculty.toLowerCase()}</summary>
           <StructureForm key={f.version} kind="faculty" record={f} />
         </details>
       )}
@@ -230,7 +235,7 @@ function StructureTree({
           </h3>
           {(!archive || !p.active || !f.active) && (
             <details>
-              <summary>Редактировать направление</summary>
+              <summary>Редактировать {t.program.toLowerCase()}</summary>
               <StructureForm
                 key={p.version}
                 kind="program"
@@ -281,7 +286,8 @@ function archivedStructure(tree: Tree): Tree {
   });
 }
 
-export function StructureEditor({ tree }: { tree: Tree }) {
+export function StructureEditor({ tree, kind }: { tree: Tree; kind?: string }) {
+  const t = termsFor(kind);
   const active = tree
     .filter((faculty) => faculty.active)
     .map((faculty) => ({
@@ -295,20 +301,20 @@ export function StructureEditor({ tree }: { tree: Tree }) {
     }));
   const archived = archivedStructure(tree);
   return (
-    <>
+    <TermsContext.Provider value={t}>
       <section aria-label="Активная учебная структура">
-        <h2 className="section-heading">Структура университета</h2>
-        {!active.length && <p>Активных факультетов пока нет.</p>}
+        <h2 className="section-heading">{t.structureOf}</h2>
+        {!active.length && <p>Пока пусто: начните с раздела «{t.facultyNew}».</p>}
         <StructureTree tree={active} />
       </section>
       <h2 className="section-heading">Добавить в структуру</h2>
       <section className="staff-create-grid">
         <div>
-          <h2>Новый факультет</h2>
+          <h2>{t.facultyNew}</h2>
           <StructureForm kind="faculty" />
         </div>
         <div>
-          <h2>Новое направление</h2>
+          <h2>{t.programNew}</h2>
           <StructureForm
             kind="program"
             parents={tree.filter((f) => f.active)}
@@ -338,6 +344,6 @@ export function StructureEditor({ tree }: { tree: Tree }) {
           <StructureTree tree={archived} archive />
         </section>
       </details>
-    </>
+    </TermsContext.Provider>
   );
 }

@@ -1,0 +1,13 @@
+# Контекст сборки install/Dockerfile: только исходники.
+.git
+.github
+.claude
+node_modules
+.next
+docs/release
+docs/screenshots
+test-results
+playwright-report
+.runtime-evidence
+.env*
+install/.env

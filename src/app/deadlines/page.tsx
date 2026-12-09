@@ -1,5 +1,5 @@
-import { headers } from "next/headers";
-import { actor } from "@/server/security";
+import { Term } from "@/app/org-term";
+import { moduleActor } from "@/server/organization";
 import { protectedPage } from "@/server/page";
 import { studentDeadlines } from "@/server/deadlines";
 import { AppNav } from "../app-nav";
@@ -9,7 +9,7 @@ import { DeadlineRow } from "../deadline-items";
 export const dynamic = "force-dynamic";
 export default async function Page() {
   const data = await protectedPage(async () =>
-    studentDeadlines(await actor(await headers())),
+    studentDeadlines(await moduleActor("deadlines")),
   );
   return (
     <main className="campus-shell">
@@ -19,7 +19,7 @@ export default async function Page() {
         <header className="editorial-heading">
           <p className="eyebrow">Учёба / Сроки</p>
           <h1>Дедлайны</h1>
-          <p>Сроки от деканата. Отметка «Сделано» видна только вам.</p>
+          <p>Сроки от <Term k="officeGen" />. Отметка «Сделано» видна только вам.</p>
         </header>
         <section aria-labelledby="deadlines-active">
           <h2 id="deadlines-active" className="section-heading">

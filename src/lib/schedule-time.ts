@@ -75,6 +75,8 @@ export type Lesson = {
   status: string;
   version: number;
   semesterId?: string | null;
+  /** Ссылка на онлайн-занятие (вебинар), если есть. */
+  online?: string | null;
   /** EXAM — экзамен или зачёт сессии в общем списке дня. */
   kind?: "LESSON" | "EXAM";
   examKind?: string;

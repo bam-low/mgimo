@@ -1,3 +1,4 @@
+import { requireModule } from "@/server/organization";
 import {
   actor,
   sameOrigin,
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const a = await actor(request.headers);
+    requireModule(a, "deadlines");
     await limited("deadline-done:" + a.user.id, 60, 60000);
     return Response.json(await markDeadline(a, await readJSON(request)), {
       headers: { "Cache-Control": "private, no-store" },

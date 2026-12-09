@@ -1,3 +1,4 @@
+import { requireModule } from "@/server/organization";
 import { actor, limited, failure, Denied } from "@/server/security";
 import {
   uploadOrigin,
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
   try {
     if (new URL(request.url).search) throw new Denied(400);
     const a = await actor(request.headers);
+    requireModule(a, "portfolio");
     return Response.json(await studentPortfolio(a), { headers });
   } catch (e) {
     return failure(e);
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
     uploadOrigin(request);
     if (new URL(request.url).search) throw new Denied(400);
     const a = await actor(request.headers);
+    requireModule(a, "portfolio");
     await limited("portfolio-upload:" + a.user.id, 10, 600000);
     return await withUploadSlot(async () => {
       const parsed = await readUpload(request, {

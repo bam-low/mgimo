@@ -1,3 +1,4 @@
+import { requireModule } from "@/server/organization";
 import {
   actor,
   sameOrigin,
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const a = await actor(request.headers);
+    requireModule(a, "announcements");
     await limited(
       `announcement-read-source:${requestSource(request)}`,
       120,

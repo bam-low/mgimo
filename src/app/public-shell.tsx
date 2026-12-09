@@ -2,12 +2,23 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+export type PublicBrand = {
+  name: string;
+  tagline: string;
+  logo: string | null;
+  officeWith: string;
+  hero: string;
+};
+
 export function PublicShell({
   children,
   landing = false,
+  brand,
 }: {
   children: ReactNode;
   landing?: boolean;
+  /** Настройки организации; без них — бренд «Кампуса» (страница ошибки). */
+  brand?: PublicBrand | null;
 }) {
   const Heading = landing ? "h1" : "h2";
   return (
@@ -84,20 +95,25 @@ export function PublicShell({
       )}
       <section className="public-story" aria-label="О Кампусе">
         <Link className="wordmark" href="/">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
-          <img className="brand-logo" src="/brand/campus-logo.svg" alt="Кампус" width={145} height={48} />
-          <span className="brand-sub">Цифровой деканат</span>
+          {brand?.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- логотип организации из базы
+            <img className="brand-logo brand-logo-custom public-logo" src={brand.logo} alt={brand.name} height={48} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- static brand SVG
+            <img className="brand-logo" src="/brand/campus-logo.svg" alt="Кампус" width={145} height={48} />
+          )}
+          <span className="brand-sub">{brand?.tagline ?? "Цифровой деканат"}</span>
         </Link>
         <div className="public-story-copy">
           <p className="eyebrow">Учёба. Люди. Возможности.</p>
           <Heading>
-            Ваш университет.
+            {brand?.hero ?? "Ваш университет."}
             <br />
             <em>Ваш ритм.</em>
           </Heading>
           <p>
-            Расписание, учебные результаты и связь с деканатом — в одном
-            пространстве.
+            Расписание, учебные результаты и связь с{" "}
+            {brand?.officeWith ?? "деканатом"} — в одном пространстве.
           </p>
           <Image
             src="/design/campus-watercolor.png"

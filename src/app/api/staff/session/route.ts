@@ -1,3 +1,4 @@
+import { requireModule } from "@/server/organization";
 import {
   actor,
   staff,
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const a = await actor(request.headers);
+    requireModule(a, "session");
     staff(a);
     await limited("session-write:" + a.user.id, 60, 60000);
     return Response.json(await changeExam(a, await readJSON(request)), {

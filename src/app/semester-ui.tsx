@@ -798,7 +798,7 @@ export function QuickResource({
         <div className="quick-resource-fields">
           {kind === "teacher" ? (
             <label>
-              Вымышленное имя преподавателя
+              Имя преподавателя
               <input
                 value={name}
                 maxLength={120}
@@ -921,7 +921,7 @@ function ResourceForm({
         {kind === "teacher" ? (
           <>
             <Field
-              label="Вымышленное имя преподавателя"
+              label="Имя преподавателя"
               value={name}
               onChange={N}
             />
@@ -1081,6 +1081,7 @@ export function ScheduleBuilder({
   initialDay = "",
   initialGroup = "",
   initialDraft = "",
+  initialEntry = "",
   workspace = false,
   methods,
 }: {
@@ -1092,6 +1093,8 @@ export function ScheduleBuilder({
   initialDay?: string;
   initialGroup?: string;
   initialDraft?: string;
+  /** Пара, которую открыть сразу после загрузки недели (переход из ручного расписания). */
+  initialEntry?: string;
   workspace?: boolean;
 }) {
   const [semesterId, S] = useState(initialSemester),
@@ -1119,6 +1122,7 @@ export function ScheduleBuilder({
     [highlight, H] = useState(""),
     [saved, Saved] = useState(""),
     [newRevision, Rev] = useState(0);
+  const pendingEntry = useRef(initialEntry);
   const sequence = useRef(0),
     semester = catalog.semesters.find((s) => s.id === semesterId),
     programs = catalog.faculties.flatMap((f) =>
@@ -1178,6 +1182,19 @@ export function ScheduleBuilder({
         W(null);
       } else {
         W(data);
+        if (
+          pendingEntry.current &&
+          data.entries?.some((e: { id: string }) => e.id === pendingEntry.current)
+        ) {
+          const id = pendingEntry.current;
+          pendingEntry.current = "";
+          Sel(id);
+          requestAnimationFrame(() =>
+            document
+              .getElementById("builder-inspector")
+              ?.scrollIntoView({ block: "start" }),
+          );
+        }
         // Keep the choice in the address so a reload reopens the same grid.
         if (workspace)
           window.history.replaceState(
@@ -1215,7 +1232,7 @@ export function ScheduleBuilder({
     if (autoLoaded.current) return;
     autoLoaded.current = true;
     // Deferred: field effects may still call invalidate() during mount.
-    if (workspace && semester && program && civilDay(day))
+    if ((workspace || initialEntry) && semester && program && civilDay(day))
       setTimeout(() => void load(), 0);
   }, []);
   function invalidate() {

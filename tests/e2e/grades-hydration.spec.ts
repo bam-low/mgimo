@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { signInWithSession } from "./ui-sign-in";
+import { demoStudentListed } from "./demo-names";
 
 test("Форма результата блокирует отправку до JS и сохраняет неверную дату", async ({
   page, browser, baseURL, httpCredentials, ignoreHTTPSErrors,
@@ -15,7 +16,7 @@ test("Форма результата блокирует отправку до J
   expect(response.status()).toBe(200);
   const historical = process.env.CAMPUS_VPS_UPGRADE_REHEARSAL === "1";
   await page.goto(historical ? "/staff/grades" : "/staff/grades?groupId=group-1");
-  const option = page.getByLabel("Студент", { exact: true }).locator("option").filter({ hasText: "Студент 1" });
+  const option = page.getByLabel("Студент", { exact: true }).locator("option").filter({ hasText: demoStudentListed(1) });
   for (let n = 0; await option.count() === 0 && n < 10; n++) {
     await page.goto((await page.getByRole("link", { name: "Следующие студенты", exact: true }).getAttribute("href"))!);
   }

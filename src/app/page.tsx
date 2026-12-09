@@ -1,9 +1,10 @@
+import { Term } from "@/app/org-term";
 import Link from "next/link";
-import { PublicShell } from "./public-shell";
+import { BrandedShell } from "./branded-shell";
 import { Icon } from "./ui-icon";
 export default function Home() {
   return (
-    <PublicShell landing>
+    <BrandedShell landing>
       <p className="eyebrow">Знакомство с Кампусом</p>
       <h2 className="landing-title">Посмотрите, как работает Кампус</h2>
 
@@ -18,7 +19,7 @@ export default function Home() {
         </li>
         <li>
           <Icon name="document" />
-          <span>Обращения и ответы вашего деканата.</span>
+          <span>Обращения и ответы <Term k="officeGen" />.</span>
         </li>
       </ul>
       <nav aria-label="Доступ к платформе">
@@ -29,10 +30,6 @@ export default function Home() {
           Регистрация студента
         </Link>
       </nav>
-      <p className="demo-disclaimer">
-        Конкурсный концепт «Цифровой деканат будущего». Только вымышленные
-        данные.
-      </p>
-    </PublicShell>
+    </BrandedShell>
   );
 }
